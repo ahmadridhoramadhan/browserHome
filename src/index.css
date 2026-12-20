@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -61,7 +62,7 @@
 }
 
 .custom-shortcut-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.7);
+  background: rgba(15, 118, 110, 0.65);
 }
 
 :is(.dark) .custom-shortcut-scrollbar::-webkit-scrollbar-thumb {
@@ -69,5 +70,5 @@
 }
 
 :is(.dark) .custom-shortcut-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(96, 165, 250, 0.75);
+  background: rgba(45, 212, 191, 0.7);
 }

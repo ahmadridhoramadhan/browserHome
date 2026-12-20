@@ -6,6 +6,7 @@ import {
   Compass,
   FileText,
   Edit3,
+  Columns3,
 } from 'lucide-react';
 import {
   BackgroundConfig,
@@ -14,6 +15,12 @@ import {
   ThemeMode,
   WidgetState,
   CustomWidgetDef,
+  KanbanBoardData,
+  KanbanCard,
+  KanbanColumn,
+  KanbanLabelColor,
+  KanbanChecklistItem,
+  KanbanAttachment,
 } from './types';
 import {
   STORAGE_KEYS,
@@ -32,13 +39,98 @@ import { WeatherWidget } from './components/widgets/WeatherWidget';
 import { TodoWidget } from './components/widgets/TodoWidget';
 import { PrayerWidget } from './components/widgets/PrayerWidget';
 import { NotesWidget } from './components/widgets/NotesWidget';
+import { KanbanColumnWidget } from './components/widgets/KanbanWidget';
 import { CustomRendererWidget } from './components/widgets/CustomRendererWidget';
 import { AppShortcuts } from './components/AppShortcuts';
 import { BackgroundSettingsModal } from './components/BackgroundSettingsModal';
 import { WidgetCatalogModal } from './components/WidgetCatalogModal';
 import { CustomWidgetEditorModal } from './components/CustomWidgetEditorModal';
 import { SyncBackupModal } from './components/SyncBackupModal';
+import { KanbanCardModal } from './components/KanbanCardModal';
 import { getCustomWidgetIcon } from './utils/iconMap';
+
+const DEFAULT_KANBAN_COLUMNS: KanbanColumn[] = [
+  { id: 'todo', title: 'To Do' },
+  { id: 'in-progress', title: 'In Progress' },
+  { id: 'done', title: 'Done' },
+];
+
+function getInitialKanbanData(): KanbanBoardData {
+  return {
+    columns: DEFAULT_KANBAN_COLUMNS,
+    cards: [],
+  };
+}
+
+function sanitizeKanbanData(raw: unknown): KanbanBoardData {
+  if (!raw || typeof raw !== 'object') return getInitialKanbanData();
+  const obj = raw as {
+    columns?: Array<{ id?: string; title?: string }>;
+    cards?: Array<{
+      id?: string;
+      columnId?: string;
+      text?: string;
+      title?: string;
+      description?: string;
+      labels?: unknown;
+      dueDate?: string;
+      checklist?: unknown;
+      attachments?: unknown;
+      createdAt?: number;
+    }>;
+  };
+  const columns: KanbanColumn[] =
+    Array.isArray(obj.columns) && obj.columns.length > 0
+      ? obj.columns
+          .filter((c) => c && typeof c.id === 'string' && typeof c.title === 'string')
+          .map((c) => ({ id: c.id!, title: c.title! }))
+      : DEFAULT_KANBAN_COLUMNS;
+
+  const validLabelSet = new Set<KanbanLabelColor>(['red', 'amber', 'emerald', 'blue', 'violet']);
+  const validColIds = new Set(columns.map((c) => c.id));
+  const cards: KanbanCard[] = Array.isArray(obj.cards)
+    ? obj.cards
+        .map((c): KanbanCard | null => {
+          const text = typeof c?.text === 'string' ? c.text : typeof c?.title === 'string' ? c.title : '';
+          if (!c?.id || !text.trim()) return null;
+          const labels = Array.isArray(c.labels)
+            ? c.labels.filter((l): l is KanbanLabelColor => validLabelSet.has(l as KanbanLabelColor))
+            : undefined;
+          const checklist = Array.isArray(c.checklist)
+            ? (c.checklist.filter(
+                (it): it is KanbanChecklistItem =>
+                  Boolean(it) &&
+                  typeof (it as KanbanChecklistItem).id === 'string' &&
+                  typeof (it as KanbanChecklistItem).text === 'string',
+              ) as KanbanChecklistItem[])
+            : undefined;
+          const attachments = Array.isArray(c.attachments)
+            ? (c.attachments.filter(
+                (a): a is KanbanAttachment =>
+                  Boolean(a) &&
+                  typeof (a as KanbanAttachment).id === 'string' &&
+                  typeof (a as KanbanAttachment).url === 'string' &&
+                  /^https?:\/\//i.test((a as KanbanAttachment).url),
+              ) as KanbanAttachment[])
+            : undefined;
+
+          return {
+            id: c.id,
+            columnId: validColIds.has(c.columnId || '') ? c.columnId! : columns[0].id,
+            text: text.trim(),
+            ...(typeof c.description === 'string' ? { description: c.description } : {}),
+            ...(labels && labels.length > 0 ? { labels } : {}),
+            ...(typeof c.dueDate === 'string' && c.dueDate ? { dueDate: c.dueDate } : {}),
+            ...(checklist && checklist.length > 0 ? { checklist } : {}),
+            ...(attachments && attachments.length > 0 ? { attachments } : {}),
+            createdAt: typeof c.createdAt === 'number' ? c.createdAt : Date.now(),
+          };
+        })
+        .filter((c): c is KanbanCard => c !== null)
+    : [];
+
+  return { columns, cards };
+}
 
 export default function App() {
   // Theme state
@@ -100,14 +192,23 @@ export default function App() {
     });
   });
 
+  // Kanban shared board state (each column renders in its own separate WindowFrame)
+  const [kanbanData, setKanbanData] = useState<KanbanBoardData>(() => {
+    const stored = loadFromStorage<unknown>(STORAGE_KEYS.KANBAN, null);
+    return sanitizeKanbanData(stored);
+  });
+
   // Widgets state
   const [widgets, setWidgets] = useState<WidgetState[]>(() => {
-    const loaded = loadFromStorage<WidgetState[]>(
-      STORAGE_KEYS.WIDGETS,
-      getDefaultWidgets(typeof window !== 'undefined' ? window.innerWidth : 1280),
-    );
+    const winWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const defaults = getDefaultWidgets(winWidth);
+    const loaded = loadFromStorage<WidgetState[]>(STORAGE_KEYS.WIDGETS, defaults);
+
+    // Drop legacy single 'kanban' window entry if present
+    const withoutLegacyKanban = loaded.filter((w) => w.id !== 'kanban');
+
     // Sanitize and re-index so any previously inflated z-index from localStorage is safely reset to 10..N
-    return loaded.map((w, idx) => ({
+    return withoutLegacyKanban.map((w, idx) => ({
       ...w,
       zIndex: 10 + idx,
       isTransparent: w.isTransparent !== undefined ? w.isTransparent : (w.type === 'custom'),
@@ -147,6 +248,7 @@ export default function App() {
   const [isCustomEditorOpen, setIsCustomEditorOpen] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [editingCustomWidget, setEditingCustomWidget] = useState<CustomWidgetDef | null>(null);
+  const [selectedKanbanCardId, setSelectedKanbanCardId] = useState<string | null>(null);
 
   const handleReloadAllSettings = useCallback(() => {
     setTheme(loadFromStorage<ThemeMode>(STORAGE_KEYS.THEME, 'dark'));
@@ -160,6 +262,7 @@ export default function App() {
       ),
     );
     setIsTopBarFolded(loadFromStorage<boolean>(STORAGE_KEYS.TOPBAR_FOLDED, false));
+    setKanbanData(sanitizeKanbanData(loadFromStorage<unknown>(STORAGE_KEYS.KANBAN, null)));
   }, []);
 
   // Initialize Chrome Storage Sync & subscribe to real-time changes across devices and tabs
@@ -184,6 +287,9 @@ export default function App() {
     const unsubFold = subscribeToStorage(STORAGE_KEYS.TOPBAR_FOLDED, (newVal) => {
       if (typeof newVal === 'boolean') setIsTopBarFolded(newVal);
     });
+    const unsubKanban = subscribeToStorage(STORAGE_KEYS.KANBAN, (newVal) => {
+      if (newVal) setKanbanData(sanitizeKanbanData(newVal));
+    });
 
     return () => {
       cleanupSync();
@@ -193,6 +299,7 @@ export default function App() {
       unsubTheme();
       unsubCustom();
       unsubFold();
+      unsubKanban();
     };
   }, [handleReloadAllSettings]);
 
@@ -341,6 +448,107 @@ export default function App() {
     });
   }, [triggerWidgetsSave]);
 
+  // Kanban state mutators (shared across separate block windows)
+  const updateKanban = useCallback((updater: (prev: KanbanBoardData) => KanbanBoardData) => {
+    setKanbanData((prev) => {
+      const next = updater(prev);
+      saveToStorage(STORAGE_KEYS.KANBAN, next);
+      return next;
+    });
+  }, []);
+
+  const handleAddKanbanCard = useCallback((columnId: string, text: string) => {
+    const newCard: KanbanCard = {
+      id: `k_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      columnId,
+      text,
+      createdAt: Date.now(),
+    };
+    updateKanban((prev) => ({ ...prev, cards: [...prev.cards, newCard] }));
+  }, [updateKanban]);
+
+  const handleUpdateKanbanCard = useCallback((cardId: string, patch: Partial<KanbanCard>) => {
+    updateKanban((prev) => ({
+      ...prev,
+      cards: prev.cards.map((c) => (c.id === cardId ? { ...c, ...patch } : c)),
+    }));
+  }, [updateKanban]);
+
+  const handleDeleteKanbanCard = useCallback((cardId: string) => {
+    updateKanban((prev) => ({
+      ...prev,
+      cards: prev.cards.filter((c) => c.id !== cardId),
+    }));
+  }, [updateKanban]);
+
+  const handleMoveKanbanCard = useCallback((cardId: string, targetColumnId: string, beforeCardId?: string) => {
+    updateKanban((prev) => {
+      const source = prev.cards.find((c) => c.id === cardId);
+      if (!source) return prev;
+      const moved: KanbanCard = { ...source, columnId: targetColumnId };
+      const remaining = prev.cards.filter((c) => c.id !== cardId);
+      if (beforeCardId) {
+        const targetIdx = remaining.findIndex((c) => c.id === beforeCardId);
+        if (targetIdx !== -1) {
+          remaining.splice(targetIdx, 0, moved);
+          return { ...prev, cards: remaining };
+        }
+      }
+      return { ...prev, cards: [...remaining, moved] };
+    });
+  }, [updateKanban]);
+
+  const handleCreateKanbanColumn = useCallback((rawTitle: string) => {
+    const title = rawTitle.trim();
+    if (!title) return;
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'blok';
+    const colId = `${slug}-${Date.now().toString(36)}`;
+    const widgetId = `kanban-${colId}`;
+
+    updateKanban((prev) => ({
+      ...prev,
+      columns: [...prev.columns, { id: colId, title }],
+    }));
+
+    setWidgets((prev) => {
+      const newW: WidgetState = {
+        id: widgetId,
+        type: 'kanban',
+        kanbanColumnId: colId,
+        title,
+        isOpen: true,
+        isMinimized: false,
+        position: {
+          x: Math.max(40, Math.round(window.innerWidth / 2 - 140)),
+          y: 160,
+        },
+        zIndex: 10 + prev.length,
+        size: { width: 276, height: 220 },
+      };
+      const updated = bringWidgetToFront([...prev, newW], widgetId);
+      triggerWidgetsSave(updated);
+      return updated;
+    });
+  }, [bringWidgetToFront, triggerWidgetsSave, updateKanban]);
+
+  const handleDeleteKanbanColumn = useCallback((columnId: string) => {
+    updateKanban((prev) => {
+      if (prev.columns.length <= 1) return prev;
+      const fallback = prev.columns.find((c) => c.id !== columnId)!;
+      return {
+        columns: prev.columns.filter((c) => c.id !== columnId),
+        cards: prev.cards.map((card) =>
+          card.columnId === columnId ? { ...card, columnId: fallback.id } : card,
+        ),
+      };
+    });
+    setWidgets((prev) => {
+      const updated = prev.filter((w) => w.kanbanColumnId !== columnId);
+      triggerWidgetsSave(updated);
+      return updated;
+    });
+  }, [triggerWidgetsSave, updateKanban]);
+
   // Minimize / Expand toggle
   const handleMinimizeToggle = (id: string) => {
     setWidgets((prev) => {
@@ -411,26 +619,46 @@ export default function App() {
           };
           updated = bringWidgetToFront([...prev, newW], customDef.id);
         } else {
-          // Standard built-in widgets
-          const defs: Record<string, { title: string; width: number; height: number; type: WidgetState['type'] }> = {
-            clock: { title: 'Jam & Kalender', width: 360, height: 190, type: 'clock' },
-            weather: { title: 'Prakiraan Cuaca', width: 360, height: 275, type: 'weather' },
-            prayer: { title: 'Jadwal Sholat', width: 380, height: 285, type: 'prayer' },
-            todo: { title: 'Daftar Tugas Harian', width: 380, height: 360, type: 'todo' },
-            notes: { title: 'Catatan Cepat', width: 320, height: 220, type: 'notes' },
-          };
-          const def = defs[id] || { title: 'Widget', width: 340, height: 240, type: 'notes' };
-          const newW: WidgetState = {
-            id,
-            type: def.type,
-            title: def.title,
-            isOpen: true,
-            isMinimized: false,
-            position: { x: Math.max(40, window.innerWidth / 2 - 180), y: 150 },
-            zIndex: 10 + prev.length,
-            size: { width: def.width, height: def.height },
-          };
-          updated = bringWidgetToFront([...prev, newW], id);
+          // Check if this id belongs to a Kanban column window
+          const kanbanCol = kanbanData.columns.find(
+            (col) => `kanban-${col.id}` === id || col.id === id,
+          );
+          if (kanbanCol) {
+            const widgetId = `kanban-${kanbanCol.id}`;
+            const newW: WidgetState = {
+              id: widgetId,
+              type: 'kanban',
+              kanbanColumnId: kanbanCol.id,
+              title: kanbanCol.title,
+              isOpen: true,
+              isMinimized: false,
+              position: { x: Math.max(40, Math.round(window.innerWidth / 2 - 140)), y: 150 },
+              zIndex: 10 + prev.length,
+              size: { width: 276, height: 220 },
+            };
+            updated = bringWidgetToFront([...prev, newW], widgetId);
+          } else {
+            // Standard built-in widgets
+            const defs: Record<string, { title: string; width: number; height: number; type: WidgetState['type'] }> = {
+              clock: { title: 'Jam & Kalender', width: 360, height: 190, type: 'clock' },
+              weather: { title: 'Prakiraan Cuaca', width: 360, height: 275, type: 'weather' },
+              prayer: { title: 'Jadwal Sholat', width: 380, height: 285, type: 'prayer' },
+              todo: { title: 'Daftar Tugas Harian', width: 380, height: 360, type: 'todo' },
+              notes: { title: 'Catatan Cepat', width: 320, height: 220, type: 'notes' },
+            };
+            const def = defs[id] || { title: 'Widget', width: 340, height: 240, type: 'notes' };
+            const newW: WidgetState = {
+              id,
+              type: def.type,
+              title: def.title,
+              isOpen: true,
+              isMinimized: false,
+              position: { x: Math.max(40, window.innerWidth / 2 - 180), y: 150 },
+              zIndex: 10 + prev.length,
+              size: { width: def.width, height: def.height },
+            };
+            updated = bringWidgetToFront([...prev, newW], id);
+          }
         }
       }
 
@@ -439,7 +667,7 @@ export default function App() {
     });
   };
 
-  // Reset window positions to clean desktop arrangement
+  // Reset window positions to clean desktop arrangement (without forcing closed widgets open)
   const handleResetLayout = () => {
     const defaults = getDefaultWidgets(window.innerWidth);
     setWidgets((prev) => {
@@ -448,7 +676,6 @@ export default function App() {
         if (match) {
           return {
             ...w,
-            isOpen: true,
             isMinimized: false,
             position: match.position,
             zIndex: match.zIndex,
@@ -456,7 +683,6 @@ export default function App() {
         }
         return {
           ...w,
-          isOpen: true,
           isMinimized: false,
           position: { x: 80, y: 140 },
         };
@@ -487,6 +713,21 @@ export default function App() {
         return <WeatherWidget />;
       case 'todo':
         return <TodoWidget />;
+      case 'kanban': {
+        const colId = widget.kanbanColumnId || widget.id.replace(/^kanban-/, '');
+        const colCards = kanbanData.cards.filter((c) => c.columnId === colId);
+        return (
+          <KanbanColumnWidget
+            columnId={colId}
+            columns={kanbanData.columns}
+            cards={colCards}
+            onAddCard={handleAddKanbanCard}
+            onOpenCard={setSelectedKanbanCardId}
+            onDeleteCard={handleDeleteKanbanCard}
+            onMoveCard={handleMoveKanbanCard}
+          />
+        );
+      }
       case 'prayer':
         return <PrayerWidget />;
       case 'notes':
@@ -501,25 +742,27 @@ export default function App() {
     if (widget.type === 'custom') {
       const customDef = customWidgets.find((cw) => cw.id === widget.id || cw.id === widget.customId);
       return (
-        <span className="text-blue-500 flex items-center justify-center">
-          {getCustomWidgetIcon(customDef?.icon, 'w-4 h-4')}
+        <span className="flex items-center justify-center">
+          {getCustomWidgetIcon(customDef?.icon, 'w-3.5 h-3.5')}
         </span>
       );
     }
 
     switch (widget.type) {
       case 'clock':
-        return <Clock className="w-4 h-4 text-blue-500" />;
+        return <Clock className="w-3.5 h-3.5" />;
       case 'weather':
-        return <CloudSun className="w-4 h-4 text-amber-500" />;
+        return <CloudSun className="w-3.5 h-3.5" />;
       case 'todo':
-        return <CheckSquare className="w-4 h-4 text-emerald-500" />;
+        return <CheckSquare className="w-3.5 h-3.5" />;
+      case 'kanban':
+        return <Columns3 className="w-3.5 h-3.5" />;
       case 'prayer':
-        return <Compass className="w-4 h-4 text-teal-500" />;
+        return <Compass className="w-3.5 h-3.5" />;
       case 'notes':
-        return <FileText className="w-4 h-4 text-yellow-500" />;
+        return <FileText className="w-3.5 h-3.5" />;
       default:
-        return <FileText className="w-4 h-4 text-blue-500" />;
+        return <FileText className="w-3.5 h-3.5" />;
     }
   };
 
@@ -608,10 +851,14 @@ export default function App() {
                       handleOpenEditCustom(customDef);
                     }}
                     title="Edit Kode & Desain Widget"
-                    className="w-6 h-6 rounded flex items-center justify-center text-neutral-500 hover:text-blue-500 dark:text-neutral-400 dark:hover:text-blue-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    className="w-6 h-6 rounded flex items-center justify-center text-neutral-500 hover:text-teal-700 dark:text-neutral-400 dark:hover:text-teal-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
+                ) : widget.type === 'kanban' ? (
+                  <span className="text-[11px] font-mono tabular-nums text-teal-700 dark:text-teal-400 font-medium pr-1">
+                    {kanbanData.cards.filter((c) => c.columnId === (widget.kanbanColumnId || widget.id.replace(/^kanban-/, ''))).length}
+                  </span>
                 ) : undefined
               }
             >
@@ -638,6 +885,9 @@ export default function App() {
         onClose={() => setIsWidgetCatalogOpen(false)}
         widgets={widgets}
         customWidgets={customWidgets}
+        kanbanColumns={kanbanData.columns}
+        onCreateKanbanColumn={handleCreateKanbanColumn}
+        onDeleteKanbanColumn={handleDeleteKanbanColumn}
         onToggleWidget={handleToggleWidget}
         onResetLayout={handleResetLayout}
         onCreateCustomWidget={handleOpenCreateCustom}
@@ -666,6 +916,15 @@ export default function App() {
         isOpen={isSyncModalOpen}
         onClose={() => setIsSyncModalOpen(false)}
         onSettingsRestored={handleReloadAllSettings}
+      />
+
+      <KanbanCardModal
+        card={selectedKanbanCardId ? kanbanData.cards.find((c) => c.id === selectedKanbanCardId) ?? null : null}
+        columns={kanbanData.columns}
+        onClose={() => setSelectedKanbanCardId(null)}
+        onUpdateCard={handleUpdateKanbanCard}
+        onMoveCard={(cardId, targetColId) => handleMoveKanbanCard(cardId, targetColId)}
+        onDeleteCard={handleDeleteKanbanCard}
       />
     </div>
   );

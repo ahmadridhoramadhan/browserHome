@@ -14,6 +14,8 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   FileCode,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import {
   exportAllSettings,
@@ -87,7 +89,7 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
       if (result.success) {
         setStatusMsg({
           type: 'success',
-          text: result.message || 'Pengaturan terbaru berhasil diunduh dari Chrome Sync!',
+          text: result.message || 'Pengaturan terbaru berhasil diunduh dari Chrome Sync.',
         });
         setSyncTimes(getLastSyncTimes());
         if (onSettingsRestored) {
@@ -119,7 +121,7 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
       if (result.success) {
         setStatusMsg({
           type: 'success',
-          text: result.message || 'Pengaturan berhasil diunggah ke Chrome Sync!',
+          text: result.message || 'Pengaturan berhasil diunggah ke Chrome Sync.',
         });
         setSyncTimes(getLastSyncTimes());
       } else {
@@ -173,7 +175,7 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
         if (success) {
           setStatusMsg({
             type: 'success',
-            text: 'Cadangan berhasil dipulihkan dan diterapkan!',
+            text: 'Cadangan berhasil dipulihkan dan diterapkan.',
           });
           setSyncTimes(getLastSyncTimes());
           if (onSettingsRestored) onSettingsRestored();
@@ -207,7 +209,7 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
     if (success) {
       setStatusMsg({
         type: 'success',
-        text: 'Pengaturan berhasil diterapkan langsung dari teks!',
+        text: 'Pengaturan berhasil diterapkan dari teks.',
       });
       setQuickPasteText('');
       setQuickPasteOpen(false);
@@ -224,52 +226,51 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
   return (
     <div
       id="sync-backup-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         id="sync-backup-modal-content"
-        className="relative w-full max-w-xl rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col text-neutral-800 dark:text-neutral-100"
+        className="relative w-full max-w-xl rounded-2xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col text-neutral-900 dark:text-neutral-100"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/6 dark:border-white/8">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-500">
-              <Cloud className="w-5 h-5" />
-            </div>
+            <Cloud className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
             <div>
-              <h2 className="text-base font-semibold">Sinkronisasi & Unduh Pengaturan</h2>
+              <h2 className="text-sm font-semibold">Sinkronisasi & Cadangan</h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Ambil pengaturan terbaru dari Chrome Cloud Sync atau file cadangan
+                Kelola pengaturan lewat Chrome Cloud Sync atau file JSON
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            aria-label="Tutup"
+            className="p-1.5 -mr-1.5 rounded-lg text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-neutral-200 dark:border-neutral-800 px-6 pt-2 bg-neutral-50/50 dark:bg-neutral-900/50 gap-2">
+        <div className="flex border-b border-black/6 dark:border-white/8 px-5 pt-2.5 gap-5 text-xs font-medium">
           <button
             type="button"
             onClick={() => {
               setActiveTab('chrome');
               setStatusMsg(null);
             }}
-            className={`pb-2.5 px-3 text-xs font-medium border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`pb-2.5 border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               activeTab === 'chrome'
-                ? 'border-blue-500 text-blue-600 dark:text-blue-400 font-semibold'
-                : 'border-transparent text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
+                ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold'
+                : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
             }`}
           >
-            <Cloud className="w-4 h-4" />
+            <Cloud className="w-3.5 h-3.5" />
             <span>Chrome Cloud Sync</span>
           </button>
 
@@ -279,34 +280,34 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
               setActiveTab('file');
               setStatusMsg(null);
             }}
-            className={`pb-2.5 px-3 text-xs font-medium border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`pb-2.5 border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               activeTab === 'file'
-                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-semibold'
-                : 'border-transparent text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
+                ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold'
+                : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
             }`}
           >
-            <FileCode className="w-4 h-4" />
+            <FileCode className="w-3.5 h-3.5" />
             <span>File & Cadangan</span>
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 flex flex-col gap-4 max-h-[75vh] overflow-y-auto">
+        <div className="px-5 py-4 flex flex-col gap-4 max-h-[75vh] overflow-y-auto">
           {/* Status Feedback Banner */}
           {statusMsg && (
             <div
-              className={`p-3 rounded-xl border text-xs font-medium flex items-start gap-2.5 animate-in fade-in ${
+              className={`p-3 rounded-lg border text-xs font-medium flex items-start gap-2.5 ${
                 statusMsg.type === 'success'
-                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+                  ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
                   : statusMsg.type === 'error'
-                  ? 'bg-red-500/15 border-red-500/30 text-red-800 dark:text-red-200'
-                  : 'bg-blue-500/15 border-blue-500/30 text-blue-800 dark:text-blue-200'
+                  ? 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-300'
+                  : 'bg-neutral-100 dark:bg-neutral-800 border-black/10 dark:border-white/10 text-neutral-700 dark:text-neutral-200'
               }`}
             >
               {statusMsg.type === 'success' ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               )}
               <div className="flex-1 leading-relaxed">{statusMsg.text}</div>
             </div>
@@ -315,23 +316,23 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
           {/* TAB 1: Chrome Cloud Sync */}
           {activeTab === 'chrome' && (
             <div className="space-y-4">
-              {/* Timestamp Badges */}
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/60 flex items-center gap-2.5">
-                  <Clock className="w-4 h-4 text-blue-500 shrink-0" />
+              {/* Timestamp Metadata */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-black/6 dark:border-white/8 text-xs">
+                <div className="flex items-start gap-2">
+                  <Clock className="w-3.5 h-3.5 text-neutral-400 shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[10px] uppercase font-semibold text-neutral-400">Terakhir Diambil (Download)</div>
-                    <div className="font-medium text-neutral-700 dark:text-neutral-200 truncate">
+                    <div className="text-[11px] text-neutral-500 dark:text-neutral-400">Terakhir diunduh</div>
+                    <div className="font-medium tabular-nums text-neutral-800 dark:text-neutral-200 truncate">
                       {formatTimestamp(syncTimes.download)}
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/60 flex items-center gap-2.5">
-                  <Clock className="w-4 h-4 text-emerald-500 shrink-0" />
+                <div className="flex items-start gap-2">
+                  <Clock className="w-3.5 h-3.5 text-neutral-400 shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[10px] uppercase font-semibold text-neutral-400">Terakhir Diunggah (Upload)</div>
-                    <div className="font-medium text-neutral-700 dark:text-neutral-200 truncate">
+                    <div className="text-[11px] text-neutral-500 dark:text-neutral-400">Terakhir diunggah</div>
+                    <div className="font-medium tabular-nums text-neutral-800 dark:text-neutral-200 truncate">
                       {formatTimestamp(syncTimes.upload)}
                     </div>
                   </div>
@@ -339,9 +340,9 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
               </div>
 
               {/* Action Buttons: Explicit Download and Upload */}
-              <div className="space-y-2.5 pt-1">
-                <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                  Aksi Sinkronisasi
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                  Aksi sinkronisasi
                 </div>
 
                 {/* Main Download Button */}
@@ -349,23 +350,21 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
                   type="button"
                   onClick={handlePullFromChromeSync}
                   disabled={isPulling || isPushing}
-                  className="w-full flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium text-xs shadow-md transition-all disabled:opacity-50 cursor-pointer group"
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-neutral-950 transition-colors disabled:opacity-40 cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-white/20">
-                      <ArrowDownCircle className={`w-5 h-5 ${isPulling ? 'animate-bounce' : ''}`} />
-                    </div>
-                    <div className="text-left">
-                      <div className="text-sm font-semibold flex items-center gap-1.5">
-                        <span>Ambil Pengaturan Terbaru (Download)</span>
-                        {isPulling && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ArrowDownCircle className="w-4 h-4 shrink-0" />
+                    <div className="text-left min-w-0">
+                      <div className="text-xs font-semibold flex items-center gap-1.5">
+                        <span>Ambil pengaturan terbaru</span>
+                        {isPulling && <RefreshCw className="w-3 h-3 animate-spin" />}
                       </div>
-                      <div className="text-blue-100 text-[11px]">
-                        Tarik dan terapkan data widget, pintasan, dan preferensi dari Chrome Cloud
+                      <div className="text-teal-50/85 dark:text-neutral-900/80 text-[11px] truncate">
+                        Tarik data widget, pintasan, dan preferensi dari Chrome Cloud
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-md bg-white/20 text-[11px] font-semibold">Tarik Data</span>
+                  <span className="text-[11px] font-medium whitespace-nowrap shrink-0">Tarik</span>
                 </button>
 
                 {/* Upload Button */}
@@ -373,36 +372,34 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
                   type="button"
                   onClick={handlePushToChromeSync}
                   disabled={isPulling || isPushing}
-                  className="w-full flex items-center justify-between p-3.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700/90 text-neutral-800 dark:text-neutral-100 font-medium text-xs border border-neutral-200 dark:border-neutral-700 transition-all disabled:opacity-50 cursor-pointer"
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700/80 text-neutral-900 dark:text-neutral-100 border border-black/8 dark:border-white/10 transition-colors disabled:opacity-40 cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                      <ArrowUpCircle className={`w-5 h-5 ${isPushing ? 'animate-bounce' : ''}`} />
-                    </div>
-                    <div className="text-left">
-                      <div className="text-sm font-semibold flex items-center gap-1.5">
-                        <span>Unggah Pengaturan Saat Ini (Upload)</span>
-                        {isPushing && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ArrowUpCircle className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
+                    <div className="text-left min-w-0">
+                      <div className="text-xs font-semibold flex items-center gap-1.5">
+                        <span>Unggah pengaturan saat ini</span>
+                        {isPushing && <RefreshCw className="w-3 h-3 animate-spin" />}
                       </div>
-                      <div className="text-neutral-500 dark:text-neutral-400 text-[11px]">
-                        Simpan seluruh tata letak dan konfigurasi beranda ini ke Chrome Cloud
+                      <div className="text-neutral-500 dark:text-neutral-400 text-[11px] truncate">
+                        Simpan tata letak dan konfigurasi beranda ke Chrome Cloud
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-md bg-black/5 dark:bg-white/10 text-[11px] font-semibold">Simpan Cloud</span>
+                  <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">Unggah</span>
                 </button>
               </div>
 
               {/* Notice */}
-              <div className="p-3 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/40 border border-neutral-200/60 dark:border-neutral-700/40 text-xs text-neutral-500 dark:text-neutral-400 flex gap-2 items-start">
-                <Info className="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
+              <div className="pt-3 border-t border-black/6 dark:border-white/8 text-[11px] text-neutral-500 dark:text-neutral-400 flex gap-2 items-start">
+                <Info className="w-3.5 h-3.5 text-neutral-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="leading-relaxed">
-                    Data yang disinkronkan meliputi posisi widget, pintasan URL, catatan, todo list, jadwal sholat, kota cuaca, dan wallpaper preset/online.
+                    Data yang disinkronkan meliputi posisi widget, pintasan URL, kanban, catatan, todo, jadwal sholat, cuaca, dan wallpaper.
                   </p>
                   {getChromeExtensionId() && (
-                    <p className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
-                      ID Ekstensi aktif: <span className="text-blue-600 dark:text-blue-400 font-semibold">{getChromeExtensionId()}</span>
+                    <p className="font-mono text-neutral-500 dark:text-neutral-400 tabular-nums">
+                      ID Ekstensi: <span className="text-neutral-800 dark:text-neutral-200 font-medium">{getChromeExtensionId()}</span>
                     </p>
                   )}
                 </div>
@@ -410,31 +407,31 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
             </div>
           )}
 
-          {/* TAB 2: File & Cadangan Tradisional */}
+          {/* TAB 2: File & Cadangan */}
           {activeTab === 'file' && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-2.5">
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={handleExportBackup}
-                  className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer border border-neutral-200 dark:border-neutral-700"
+                  className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700/80 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer border border-black/8 dark:border-white/10"
                 >
-                  <Download className="w-4 h-4 text-emerald-500" />
+                  <Download className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
                   <div className="text-left">
-                    <div className="font-semibold">Unduh File JSON</div>
-                    <div className="text-[10px] text-neutral-400">Simpan ke harddisk</div>
+                    <div className="font-semibold">Unduh file JSON</div>
+                    <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal">Simpan ke perangkat</div>
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer border border-neutral-200 dark:border-neutral-700"
+                  className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700/80 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer border border-black/8 dark:border-white/10"
                 >
-                  <Upload className="w-4 h-4 text-blue-500" />
+                  <Upload className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
                   <div className="text-left">
-                    <div className="font-semibold">Pulihkan dari File</div>
-                    <div className="text-[10px] text-neutral-400">Pilih file .json</div>
+                    <div className="font-semibold">Pulihkan dari file</div>
+                    <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal">Pilih file .json</div>
                   </div>
                 </button>
                 <input
@@ -450,46 +447,51 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyJson}
-                className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-50 hover:bg-neutral-100 dark:bg-neutral-800/50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-xs font-medium border border-black/8 dark:border-white/10 transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
-                    <Check className="w-4 h-4 text-emerald-500" />
-                    <span className="text-emerald-500 font-medium">Tersalin ke Clipboard!</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">Tersalin ke clipboard</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-neutral-500" />
-                    <span>Salin Seluruh Data JSON ke Clipboard</span>
+                    <Copy className="w-3.5 h-3.5 text-neutral-400" />
+                    <span>Salin data JSON ke clipboard</span>
                   </>
                 )}
               </button>
 
               {/* Collapsible Quick Paste Section */}
-              <div className="pt-1">
+              <div className="pt-2 border-t border-black/6 dark:border-white/8">
                 <button
                   type="button"
                   onClick={() => setQuickPasteOpen(!quickPasteOpen)}
-                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                  className="text-xs text-neutral-600 dark:text-neutral-400 hover:text-teal-700 dark:hover:text-teal-400 flex items-center gap-1 cursor-pointer font-medium transition-colors"
                 >
-                  <span>{quickPasteOpen ? '▼ Sembunyikan Tempel Teks Langsung' : '▶ Tempel Teks Pengaturan JSON Langsung (Quick Paste)'}</span>
+                  {quickPasteOpen ? (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  )}
+                  <span>Tempel teks JSON langsung</span>
                 </button>
 
                 {quickPasteOpen && (
-                  <div className="mt-2.5 space-y-2 animate-in fade-in">
+                  <div className="mt-2.5 space-y-2">
                     <textarea
                       rows={4}
                       value={quickPasteText}
                       onChange={(e) => setQuickPasteText(e.target.value)}
                       placeholder='Tempelkan kode JSON pengaturan di sini (contoh: { "version": "1.0", ... })'
-                      className="w-full p-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 font-mono text-[11px] text-neutral-800 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full p-2.5 rounded-lg bg-neutral-100/80 dark:bg-neutral-800/70 border border-neutral-200 dark:border-neutral-700 font-mono text-[11px] text-neutral-800 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors"
                     />
                     <button
                       type="button"
                       onClick={handleApplyQuickPaste}
-                      className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs shadow transition-colors cursor-pointer"
+                      className="w-full py-2 rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-neutral-950 font-medium text-xs transition-colors cursor-pointer"
                     >
-                      Terapkan Pengaturan dari Teks Ini
+                      Terapkan pengaturan
                     </button>
                   </div>
                 )}

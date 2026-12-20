@@ -24,7 +24,7 @@ export interface CustomWidgetDef {
 
 export interface WidgetState {
   id: string;
-  type: 'clock' | 'weather' | 'todo' | 'prayer' | 'notes' | 'custom';
+  type: 'clock' | 'weather' | 'todo' | 'prayer' | 'notes' | 'kanban' | 'custom';
   title: string;
   isOpen: boolean;
   isMinimized: boolean;
@@ -32,6 +32,7 @@ export interface WidgetState {
   zIndex: number;
   size?: Size;
   customId?: string;
+  kanbanColumnId?: string;
   isTransparent?: boolean;
 }
 
@@ -51,6 +52,42 @@ export interface TodoItem {
   completed: boolean;
   priority: 'low' | 'medium' | 'high';
   createdAt: number;
+}
+
+export type KanbanLabelColor = 'red' | 'amber' | 'emerald' | 'blue' | 'violet';
+
+export interface KanbanChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface KanbanAttachment {
+  id: string;
+  label: string;
+  url: string;
+}
+
+export interface KanbanCard {
+  id: string;
+  columnId: string;
+  text: string;
+  description?: string;
+  labels?: KanbanLabelColor[];
+  dueDate?: string; // YYYY-MM-DD
+  checklist?: KanbanChecklistItem[];
+  attachments?: KanbanAttachment[];
+  createdAt: number;
+}
+
+export interface KanbanColumn {
+  id: string;
+  title: string;
+}
+
+export interface KanbanBoardData {
+  columns: KanbanColumn[];
+  cards: KanbanCard[];
 }
 
 export interface WeatherData {

@@ -96,15 +96,16 @@ export const WeatherWidget: React.FC = () => {
   };
 
   const renderWeatherIcon = (code: number, className = 'w-6 h-6') => {
-    if (code === 0) return <Sun className={`${className} text-amber-500`} />;
-    if (code === 1 || code === 2) return <CloudSun className={`${className} text-amber-400`} />;
-    if (code === 3) return <Cloud className={`${className} text-neutral-400`} />;
-    if (code === 45 || code === 48) return <CloudFog className={`${className} text-neutral-400`} />;
-    if (code >= 51 && code <= 55) return <CloudDrizzle className={`${className} text-blue-400`} />;
-    if (code >= 61 && code <= 65) return <CloudRain className={`${className} text-blue-500`} />;
-    if (code >= 71 && code <= 77) return <Snowflake className={`${className} text-sky-300`} />;
-    if (code >= 95) return <CloudLightning className={`${className} text-amber-400`} />;
-    return <CloudSun className={`${className} text-amber-400`} />;
+    const cls = `${className} text-neutral-600 dark:text-neutral-300`;
+    if (code === 0) return <Sun className={cls} />;
+    if (code === 1 || code === 2) return <CloudSun className={cls} />;
+    if (code === 3) return <Cloud className={cls} />;
+    if (code === 45 || code === 48) return <CloudFog className={cls} />;
+    if (code >= 51 && code <= 55) return <CloudDrizzle className={cls} />;
+    if (code >= 61 && code <= 65) return <CloudRain className={cls} />;
+    if (code >= 71 && code <= 77) return <Snowflake className={cls} />;
+    if (code >= 95) return <CloudLightning className={cls} />;
+    return <CloudSun className={cls} />;
   };
 
   return (
@@ -114,53 +115,53 @@ export const WeatherWidget: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowSearch(!showSearch)}
-          className="flex items-center gap-1 font-semibold text-neutral-800 dark:text-neutral-200 hover:text-blue-500 dark:hover:text-blue-400 transition-colors group"
+          className="flex items-center gap-1.5 font-medium text-neutral-800 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
         >
-          <MapPin className="w-3.5 h-3.5 text-blue-500" />
-          <span className="truncate max-w-[170px]">{selectedCity.name}</span>
-          <span className="text-[10px] text-neutral-400 group-hover:text-blue-400 font-normal">
-            (ganti)
-          </span>
+          <MapPin className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+          <span className="truncate max-w-[180px]">{selectedCity.name}</span>
+          <span className="text-[11px] text-teal-700 dark:text-teal-400 font-medium">Ganti</span>
         </button>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
-            title="Gunakan Lokasi Saat Ini (GPS)"
+            title="Gunakan lokasi GPS"
+            aria-label="Gunakan lokasi GPS"
             onClick={handleUseGeolocation}
-            className="p-1 rounded text-neutral-400 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             <MapPin className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
-            title="Muat Ulang Cuaca"
+            title="Muat ulang cuaca"
+            aria-label="Muat ulang cuaca"
             onClick={() => loadData(selectedCity)}
-            className="p-1 rounded text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-500' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* City Search/Picker Dropdown Panel */}
       {showSearch && (
-        <div className="p-2 rounded-lg bg-neutral-100/95 dark:bg-neutral-800/95 border border-black/10 dark:border-white/10 flex flex-col gap-2">
+        <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-800/80 border border-black/8 dark:border-white/10 flex flex-col gap-2">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5">
             <div className="relative flex-1">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Ketik nama kota dunia..."
-                className="w-full text-xs pl-6 pr-2 py-1 rounded bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                placeholder="Ketik nama kota..."
+                className="w-full text-xs pl-7 pr-2 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors"
               />
-              <Search className="w-3 h-3 text-neutral-400 absolute left-2 top-2" />
+              <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2 top-2" />
             </div>
             <button
               type="submit"
               disabled={isSearching}
-              className="px-2 py-1 text-[11px] rounded bg-blue-500 text-white font-medium hover:bg-blue-600 transition-colors disabled:opacity-50"
+              className="px-2.5 py-1.5 text-[11px] rounded-lg bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-neutral-950 font-medium transition-colors disabled:opacity-40 cursor-pointer shrink-0"
             >
               {isSearching ? '...' : 'Cari'}
             </button>
@@ -168,17 +169,17 @@ export const WeatherWidget: React.FC = () => {
 
           {/* Search Results if any */}
           {searchResults.length > 0 && (
-            <div className="flex flex-col gap-1 max-h-24 overflow-y-auto border-b border-black/5 dark:border-white/5 pb-1">
-              <span className="text-[10px] text-neutral-400 font-medium">Hasil Pencarian:</span>
+            <div className="flex flex-col gap-0.5 max-h-24 overflow-y-auto border-b border-black/6 dark:border-white/8 pb-1.5">
+              <span className="text-[11px] text-neutral-400 font-medium">Hasil pencarian</span>
               {searchResults.map((c, i) => (
                 <button
                   key={`${c.name}-${i}`}
                   type="button"
                   onClick={() => handleCitySelect(c)}
-                  className="text-left text-xs py-1 px-1.5 rounded hover:bg-blue-500/10 text-neutral-700 dark:text-neutral-200 flex items-center justify-between"
+                  className="text-left text-xs py-1 px-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span className="truncate">{c.name}</span>
-                  <span className="text-[10px] text-neutral-400">{c.country}</span>
+                  <span className="text-[10px] text-neutral-400 ml-2 shrink-0">{c.country}</span>
                 </button>
               ))}
             </div>
@@ -186,17 +187,17 @@ export const WeatherWidget: React.FC = () => {
 
           {/* Preset quick buttons */}
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] text-neutral-400 font-medium">Kota Populer:</span>
+            <span className="text-[11px] text-neutral-400 font-medium">Kota populer</span>
             <div className="flex flex-wrap gap-1 max-h-28 overflow-y-auto">
               {PRESET_CITIES.map((c) => (
                 <button
                   key={c.name}
                   type="button"
                   onClick={() => handleCitySelect(c)}
-                  className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors flex items-center gap-1 ${
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer ${
                     selectedCity.name === c.name
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-white/80 dark:bg-neutral-900/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                      ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-neutral-950'
+                      : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-black/6 dark:border-white/8 hover:bg-neutral-100 dark:hover:bg-neutral-800'
                   }`}
                 >
                   {selectedCity.name === c.name && <Check className="w-2.5 h-2.5" />}
@@ -212,50 +213,48 @@ export const WeatherWidget: React.FC = () => {
       {weather && (
         <>
           <div className="flex items-center justify-between pt-1">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-blue-500/10 dark:bg-blue-500/15 border border-blue-500/20">
-                {renderWeatherIcon(weather.weatherCode, 'w-8 h-8')}
-              </div>
+            <div className="flex items-center gap-3">
+              {renderWeatherIcon(weather.weatherCode, 'w-9 h-9')}
               <div>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                <div className="flex items-baseline gap-0.5 tabular-nums">
+                  <span className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">
                     {weather.temp}°
                   </span>
-                  <span className="text-xs font-semibold text-neutral-400">C</span>
+                  <span className="text-xs font-medium text-neutral-400">C</span>
                 </div>
-                <div className="text-xs font-medium text-neutral-600 dark:text-neutral-300">
+                <div className="text-xs text-neutral-500 dark:text-neutral-400">
                   {weather.condition}
                 </div>
               </div>
             </div>
 
             {/* Humidity & Wind metrics */}
-            <div className="flex flex-col gap-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+            <div className="flex flex-col gap-1 text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums">
               <div className="flex items-center gap-1.5 justify-end">
-                <Droplets className="w-3 h-3 text-blue-400" />
-                <span>{weather.humidity}% Lembap</span>
+                <Droplets className="w-3 h-3 text-neutral-400" />
+                <span>{weather.humidity}%</span>
               </div>
               <div className="flex items-center gap-1.5 justify-end">
-                <Wind className="w-3 h-3 text-teal-400" />
-                <span>{weather.windSpeed} km/h Angin</span>
+                <Wind className="w-3 h-3 text-neutral-400" />
+                <span>{weather.windSpeed} km/j</span>
               </div>
             </div>
           </div>
 
-          {/* 4-Day Daily Forecast Strip */}
+          {/* 4-Day Daily Forecast Strip — clean unboxed columns */}
           {weather.daily && weather.daily.length > 0 && (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 pt-2 border-t border-black/5 dark:border-white/5">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-3 border-t border-black/6 dark:border-white/8">
               {weather.daily.map((d, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col items-center p-1.5 rounded-lg bg-neutral-100/50 dark:bg-neutral-800/50 border border-black/5 dark:border-white/5 text-center"
+                  className="flex flex-col items-center gap-1 py-1 text-center"
                 >
-                  <span className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400 mb-0.5">
+                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {d.day}
                   </span>
-                  <div className="my-0.5">{renderWeatherIcon(d.weatherCode, 'w-4 h-4')}</div>
-                  <span className="text-[11px] font-bold text-neutral-800 dark:text-neutral-100">
-                    {d.tempMax}°<span className="text-[9px] font-normal text-neutral-400 ml-0.5">{d.tempMin}°</span>
+                  {renderWeatherIcon(d.weatherCode, 'w-4 h-4')}
+                  <span className="text-[11px] font-medium tabular-nums text-neutral-800 dark:text-neutral-100">
+                    {d.tempMax}° <span className="text-neutral-400">{d.tempMin}°</span>
                   </span>
                 </div>
               ))}

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Minus, X, Maximize2, Sparkles } from 'lucide-react';
+import { Minus, X, Maximize2, Blend } from 'lucide-react';
 import { Position } from '../types';
 
 interface WindowFrameProps {
@@ -60,7 +60,12 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
     if (e.button !== 0) return;
     // Don't drag if clicked on button or input
     const target = e.target as HTMLElement;
-    if (target.closest('button') || target.closest('input') || target.closest('select')) {
+    if (
+      target.closest('button') ||
+      target.closest('input') ||
+      target.closest('select') ||
+      target.closest('textarea')
+    ) {
       return;
     }
 
@@ -123,44 +128,44 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         willChange: 'transform',
       }}
       onClick={() => onFocus(id)}
-      className={`select-none rounded-xl group transition-shadow duration-200 ${
+      className={`select-none rounded-xl group transition-shadow duration-150 ${
         isTransparent
-          ? isDragging ? 'ring-1 ring-blue-400/40' : ''
+          ? isDragging ? 'ring-1 ring-teal-400/50' : ''
           : isDragging
-            ? 'shadow-2xl ring-2 ring-blue-500/40 cursor-grabbing'
-            : 'shadow-lg hover:shadow-xl'
+            ? 'shadow-2xl ring-1 ring-teal-600/45 dark:ring-teal-400/45 cursor-grabbing'
+            : 'shadow-md hover:shadow-lg'
       } ${className}`}
     >
       <div
-        className={`rounded-xl overflow-hidden flex flex-col transition-colors duration-200 ${
+        className={`rounded-xl overflow-hidden flex flex-col transition-colors duration-150 ${
           isTransparent
             ? 'bg-transparent border-0 text-neutral-100 shadow-none'
-            : 'bg-white/95 dark:bg-neutral-900/90 border border-black/5 dark:border-neutral-700/60 text-neutral-800 dark:text-neutral-100 shadow-sm'
+            : 'bg-white/95 dark:bg-neutral-900/95 border border-black/8 dark:border-white/10 text-neutral-800 dark:text-neutral-100'
         }`}
       >
-        {/* Windows style Titlebar */}
+        {/* Window Titlebar */}
         <div
           id={`window-header-${id}`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className={`h-9 px-2.5 flex items-center justify-between cursor-grab active:cursor-grabbing transition-all ${
+          className={`h-9 px-3 flex items-center justify-between cursor-grab active:cursor-grabbing transition-all duration-150 ${
             isTransparent
               ? `${
                   isDragging ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 hover:opacity-100 focus-within:opacity-100'
-                } bg-neutral-900/70 backdrop-blur-sm rounded-lg mx-1.5 mt-1 border border-white/15 text-white shadow-md`
-              : `border-b border-black/5 dark:border-white/10 bg-neutral-100/75 dark:bg-neutral-800/75 ${
-                  isDragging ? 'bg-neutral-200/80 dark:bg-neutral-700/80' : ''
+                } bg-neutral-900/75 backdrop-blur-sm rounded-lg mx-1.5 mt-1 border border-white/10 text-white`
+              : `border-b border-black/6 dark:border-white/8 bg-neutral-50/90 dark:bg-neutral-900 ${
+                  isDragging ? 'bg-neutral-100 dark:bg-neutral-800/90' : ''
                 }`
           }`}
         >
           {/* Title & Icon */}
           <div className="flex items-center gap-2 overflow-hidden pointer-events-none">
-            <span className="text-blue-500 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <span className="text-neutral-500 dark:text-neutral-400 flex items-center justify-center shrink-0">
               {icon}
             </span>
-            <span className="font-semibold text-xs tracking-wide truncate">
+            <span className="font-semibold text-xs text-neutral-800 dark:text-neutral-100 truncate">
               {title}
             </span>
           </div>
@@ -179,13 +184,13 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
                   onToggleTransparent(id);
                 }}
                 title={isTransparent ? 'Kembalikan Tampilan Jendela Normal' : 'Mode Transparan (Menyatu dengan Wallpaper)'}
-                className={`w-6 h-6 rounded flex items-center justify-center transition-colors ${
+                className={`w-6 h-6 rounded flex items-center justify-center transition-colors cursor-pointer ${
                   isTransparent
-                    ? 'text-blue-400 bg-blue-500/25 hover:bg-blue-500/40'
-                    : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10'
+                    ? 'text-white bg-white/15 hover:bg-white/25'
+                    : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Blend className="w-3.5 h-3.5" />
               </button>
             )}
 
@@ -218,8 +223,8 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
               title="Tutup Widget"
               className={`w-6 h-6 rounded flex items-center justify-center transition-colors ${
                 isTransparent
-                  ? 'text-neutral-300 hover:text-red-400 hover:bg-red-500/20'
-                  : 'text-neutral-500 hover:text-red-500 dark:text-neutral-400 dark:hover:text-red-400 hover:bg-red-500/10 dark:hover:bg-red-500/20'
+                  ? 'text-neutral-300 hover:text-rose-400 hover:bg-rose-500/20'
+                  : 'text-neutral-500 hover:text-rose-500 dark:text-neutral-400 dark:hover:text-rose-400 hover:bg-rose-500/10 dark:hover:bg-rose-500/20'
               }`}
             >
               <X className="w-3.5 h-3.5" />

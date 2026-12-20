@@ -132,19 +132,17 @@ export const PrayerWidget: React.FC = () => {
     switch (name) {
       case 'Subuh':
       case 'Imsak':
-        return <Moon className="w-3.5 h-3.5 text-indigo-400" />;
-      case 'Terbit':
-        return <Sunrise className="w-3.5 h-3.5 text-amber-400" />;
-      case 'Dzuhur':
-        return <Sun className="w-3.5 h-3.5 text-amber-500" />;
-      case 'Ashar':
-        return <Sun className="w-3.5 h-3.5 text-orange-400" />;
-      case 'Maghrib':
-        return <Sunset className="w-3.5 h-3.5 text-rose-400" />;
       case 'Isya':
-        return <Moon className="w-3.5 h-3.5 text-purple-400" />;
+        return <Moon className="w-3.5 h-3.5" />;
+      case 'Terbit':
+        return <Sunrise className="w-3.5 h-3.5" />;
+      case 'Dzuhur':
+      case 'Ashar':
+        return <Sun className="w-3.5 h-3.5" />;
+      case 'Maghrib':
+        return <Sunset className="w-3.5 h-3.5" />;
       default:
-        return <Clock className="w-3.5 h-3.5 text-neutral-400" />;
+        return <Clock className="w-3.5 h-3.5" />;
     }
   };
 
@@ -155,38 +153,38 @@ export const PrayerWidget: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowSearch(!showSearch)}
-          className="flex items-center gap-1 font-semibold text-neutral-800 dark:text-neutral-200 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors group cursor-pointer text-left"
+          className="flex items-center gap-1.5 font-medium text-neutral-800 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer text-left"
         >
-          <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-          <span className="truncate max-w-[170px]">{selectedCity.name}</span>
-          <span className="text-[10px] text-neutral-400 group-hover:text-emerald-400 font-normal">
-            (ganti)
-          </span>
+          <MapPin className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+          <span className="truncate max-w-[180px]">{selectedCity.name}</span>
+          <span className="text-[11px] text-teal-700 dark:text-teal-400 font-medium">Ganti</span>
         </button>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
-            title="Gunakan Lokasi Saat Ini (GPS)"
+            title="Gunakan lokasi GPS"
+            aria-label="Gunakan lokasi GPS"
             onClick={handleUseGeolocation}
-            className="p-1 rounded text-neutral-400 hover:text-emerald-500 dark:hover:text-emerald-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             <Navigation className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
-            title="Perbarui Jadwal Sholat"
+            title="Perbarui jadwal sholat"
+            aria-label="Perbarui jadwal sholat"
             onClick={() => loadTimes(selectedCity)}
-            className="p-1 rounded text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-emerald-500' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* City Search / Picker Dropdown Panel */}
       {showSearch && (
-        <div className="p-2.5 rounded-xl bg-neutral-100/95 dark:bg-neutral-800/95 border border-black/10 dark:border-white/10 flex flex-col gap-2 shadow-lg animate-in fade-in duration-150">
+        <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-800/80 border border-black/8 dark:border-white/10 flex flex-col gap-2">
           {/* Search Input Form */}
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5">
             <div className="relative flex-1">
@@ -194,15 +192,15 @@ export const PrayerWidget: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari kota, kabupaten, kecamatan..."
-                className="w-full text-xs pl-7 pr-2 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                placeholder="Cari kota, kabupaten..."
+                className="w-full text-xs pl-7 pr-2 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors"
               />
               <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2 top-2" />
             </div>
             <button
               type="submit"
               disabled={isSearching}
-              className="px-2.5 py-1.5 text-xs rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+              className="px-2.5 py-1.5 text-[11px] rounded-lg bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-neutral-950 font-medium transition-colors disabled:opacity-40 cursor-pointer shrink-0"
             >
               {isSearching ? '...' : 'Cari'}
             </button>
@@ -213,20 +211,20 @@ export const PrayerWidget: React.FC = () => {
             <button
               type="button"
               onClick={handleUseGeolocation}
-              className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors cursor-pointer"
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-black/8 dark:border-white/10 transition-colors cursor-pointer"
             >
-              <Navigation className="w-3 h-3" />
-              <span>Gunakan GPS Saya</span>
+              <Navigation className="w-3 h-3 text-neutral-400" />
+              <span>Gunakan GPS</span>
             </button>
 
             {weatherCity && weatherCity.name !== selectedCity.name && (
               <button
                 type="button"
                 onClick={() => handleCitySelect(weatherCity)}
-                className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-black/8 dark:border-white/10 transition-colors cursor-pointer"
                 title={`Samakan lokasi dengan widget cuaca (${weatherCity.name})`}
               >
-                <CloudSun className="w-3 h-3" />
+                <CloudSun className="w-3 h-3 text-neutral-400" />
                 <span className="truncate max-w-[130px]">Ikuti Cuaca ({weatherCity.name})</span>
               </button>
             )}
@@ -234,16 +232,16 @@ export const PrayerWidget: React.FC = () => {
 
           {/* Dynamic Search Results */}
           {searchResults.length > 0 && (
-            <div className="flex flex-col gap-1 max-h-32 overflow-y-auto border-t border-b border-black/5 dark:border-white/5 py-1.5">
-              <span className="text-[10px] text-neutral-400 font-semibold uppercase tracking-wider">
-                Hasil Pencarian:
+            <div className="flex flex-col gap-0.5 max-h-32 overflow-y-auto border-t border-b border-black/6 dark:border-white/8 py-1.5">
+              <span className="text-[11px] text-neutral-400 font-medium">
+                Hasil pencarian
               </span>
               {searchResults.map((c, i) => (
                 <button
                   key={`${c.name}-${i}`}
                   type="button"
                   onClick={() => handleCitySelect(c)}
-                  className="text-left text-xs py-1.5 px-2 rounded-lg hover:bg-emerald-500/10 text-neutral-800 dark:text-neutral-200 flex items-center justify-between transition-colors cursor-pointer"
+                  className="text-left text-xs py-1.5 px-2 rounded-md hover:bg-black/5 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-200 flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span className="truncate font-medium">{c.name}</span>
                   <span className="text-[10px] text-neutral-400 ml-2 shrink-0">{c.country}</span>
@@ -254,8 +252,8 @@ export const PrayerWidget: React.FC = () => {
 
           {/* Preset Popular Cities */}
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] text-neutral-400 font-semibold uppercase tracking-wider">
-              Kota Populer:
+            <span className="text-[11px] text-neutral-400 font-medium">
+              Kota populer
             </span>
             <div className="grid grid-cols-2 gap-1 max-h-28 overflow-y-auto">
               {PRESET_CITIES.map((c) => {
@@ -267,8 +265,8 @@ export const PrayerWidget: React.FC = () => {
                     onClick={() => handleCitySelect(c)}
                     className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors flex items-center justify-between cursor-pointer truncate ${
                       isSelected
-                        ? 'bg-emerald-500 text-white font-semibold shadow-xs'
-                        : 'bg-white/80 dark:bg-neutral-900/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                        ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-neutral-950 font-semibold'
+                        : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-black/6 dark:border-white/8 hover:bg-neutral-100 dark:hover:bg-neutral-800'
                     }`}
                   >
                     <span className="truncate">{c.name}</span>
@@ -281,67 +279,58 @@ export const PrayerWidget: React.FC = () => {
         </div>
       )}
 
-      {/* Next Prayer Highlight Card */}
+      {/* Next Prayer Summary — single clean hairline strip */}
       {prayerData && prayerData.nextPrayer && (
-        <div className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/5 border border-emerald-500/20 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-              {getPrayerIcon(prayerData.nextPrayer.name)}
-            </div>
-            <div>
-              <div className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
-                Menuju {prayerData.nextPrayer.label}
-              </div>
-              <div className="text-sm font-bold text-neutral-900 dark:text-white">
-                {prayerData.nextPrayer.time} {tzLabel}
-              </div>
-            </div>
+        <div className="flex items-baseline justify-between py-2.5 border-y border-black/6 dark:border-white/8">
+          <div className="flex items-baseline gap-2">
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+              Berikutnya: <strong className="font-semibold text-neutral-900 dark:text-white">{prayerData.nextPrayer.label}</strong>
+            </span>
+            <span className="text-sm font-mono font-semibold tabular-nums text-teal-700 dark:text-teal-400">
+              {prayerData.nextPrayer.time}
+            </span>
           </div>
           {countdownString && (
-            <div className="px-2 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="text-[11px] tabular-nums text-neutral-500 dark:text-neutral-400">
               {countdownString} lagi
-            </div>
+            </span>
           )}
         </div>
       )}
 
-      {/* Prayer Times Grid */}
+      {/* Prayer Times Grid — open clean columns */}
       {prayerData && (
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 pt-1">
+        <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 pt-0.5">
           {prayerData.times.map((item) => {
             const isNext = prayerData.nextPrayer?.name === item.name;
             return (
               <div
                 key={item.name}
-                className={`flex flex-col items-center p-1.5 rounded-lg border text-center transition-all ${
+                className={`flex flex-col items-center gap-0.5 py-1.5 px-1 rounded-lg text-center transition-colors ${
                   isNext
-                    ? 'bg-emerald-500 text-white border-emerald-400 shadow-sm'
-                    : 'bg-black/[0.02] dark:bg-white/[0.03] border-black/5 dark:border-white/5 text-neutral-700 dark:text-neutral-300'
+                    ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-neutral-950'
+                    : 'text-neutral-600 dark:text-neutral-300'
                 }`}
               >
-                <div className={`mb-0.5 ${isNext ? 'text-white' : ''}`}>
+                <div className={isNext ? 'text-white dark:text-neutral-950' : 'text-neutral-400 dark:text-neutral-500'}>
                   {getPrayerIcon(item.name)}
                 </div>
-                <span
-                  className={`text-[10px] font-semibold ${
-                    isNext ? 'text-white' : 'text-neutral-500 dark:text-neutral-400'
-                  }`}
-                >
+                <span className={`text-[10px] font-medium ${isNext ? 'text-white dark:text-neutral-950' : 'text-neutral-500 dark:text-neutral-400'}`}>
                   {item.label}
                 </span>
-                <span className="text-[11px] font-mono font-bold mt-0.5">{item.time}</span>
+                <span className="text-[11px] font-mono font-semibold tabular-nums">{item.time}</span>
               </div>
             );
           })}
         </div>
       )}
 
-      <div className="flex items-center justify-between text-[10px] text-neutral-400 pt-1 border-t border-black/5 dark:border-white/5">
+      <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-2 border-t border-black/6 dark:border-white/8">
         <span className="flex items-center gap-1">
-          <Compass className="w-3 h-3 text-emerald-500" />
-          Kemenag RI / Standard Astronomi
+          <Compass className="w-3 h-3" />
+          Kemenag RI
         </span>
-        <span>Akurasi Tinggi {tzLabel ? `(${tzLabel})` : ''}</span>
+        <span className="tabular-nums">{tzLabel || 'Lokal'}</span>
       </div>
     </div>
   );

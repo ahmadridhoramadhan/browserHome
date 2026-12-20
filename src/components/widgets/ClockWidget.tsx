@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Sparkles } from 'lucide-react';
 
 export const ClockWidget: React.FC = () => {
   const [time, setTime] = useState<Date>(new Date());
@@ -41,81 +40,72 @@ export const ClockWidget: React.FC = () => {
   }
   const formattedHours = String(displayHours).padStart(2, '0');
 
-  // Greeting in Indonesian
-  let greeting = 'Selamat Datang';
+  let greeting = 'Selamat Malam';
   if (hours >= 4 && hours < 11) greeting = 'Selamat Pagi';
   else if (hours >= 11 && hours < 15) greeting = 'Selamat Siang';
   else if (hours >= 15 && hours < 18) greeting = 'Selamat Sore';
-  else greeting = 'Selamat Malam';
 
-  // Indonesian date formatting
-  const dateOptions: Intl.DateTimeFormatOptions = {
+  const formattedDate = time.toLocaleDateString('id-ID', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  };
-  const formattedDate = time.toLocaleDateString('id-ID', dateOptions);
+  });
 
   return (
     <div className="flex flex-col items-center text-center select-none py-1">
-      {/* Greeting tag */}
-      <div className="flex items-center gap-1.5 px-2.5 py-0.5 mb-2 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-        <Sparkles className="w-3 h-3" />
-        <span>{greeting}</span>
-      </div>
+      {/* Quiet unboxed greeting */}
+      <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+        {greeting}
+      </span>
 
-      {/* Main Digital Clock */}
-      <div className="flex items-baseline justify-center font-mono font-bold tracking-tight text-neutral-900 dark:text-white">
-        <span className="text-4xl sm:text-5xl font-extrabold">{formattedHours}</span>
-        <span className="text-3xl sm:text-4xl text-blue-500 animate-pulse mx-1">:</span>
-        <span className="text-4xl sm:text-5xl font-extrabold">{minutes}</span>
+      {/* Crisp tabular digital clock (no blinking colon) */}
+      <div className="mt-1 flex items-baseline justify-center font-mono tabular-nums tracking-tight text-neutral-900 dark:text-white">
+        <span className="text-4xl sm:text-5xl font-semibold">{formattedHours}</span>
+        <span className="text-3xl sm:text-4xl text-teal-700/75 dark:text-teal-400/80 mx-0.5">:</span>
+        <span className="text-4xl sm:text-5xl font-semibold">{minutes}</span>
         {showSeconds && (
-          <>
-            <span className="text-2xl sm:text-3xl text-neutral-400 dark:text-neutral-500 mx-0.5">:</span>
-            <span className="text-2xl sm:text-3xl font-semibold text-neutral-500 dark:text-neutral-400">
-              {seconds}
-            </span>
-          </>
+          <span className="text-xl font-medium text-neutral-400 dark:text-neutral-500 ml-1">
+            {seconds}
+          </span>
         )}
         {!use24Hour && (
-          <span className="ml-2 text-xs font-bold uppercase tracking-wider text-blue-500 dark:text-blue-400">
+          <span className="ml-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
             {ampm}
           </span>
         )}
       </div>
 
-      {/* Full Date */}
-      <div className="flex items-center gap-1.5 mt-2 text-xs font-medium text-neutral-600 dark:text-neutral-300">
-        <Calendar className="w-3.5 h-3.5 text-neutral-400" />
-        <span>{formattedDate}</span>
-      </div>
+      {/* Plain date line */}
+      <span className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+        {formattedDate}
+      </span>
 
-      {/* Quick Settings Toggles */}
-      <div className="flex items-center gap-2 mt-3 pt-2.5 border-t border-black/5 dark:border-white/5 w-full justify-center">
+      {/* Subtle segmented toggles */}
+      <div className="flex items-center gap-1 mt-3 pt-2.5 border-t border-black/6 dark:border-white/8 w-full justify-center">
         <button
           id="clock-toggle-24h-btn"
           type="button"
           onClick={toggle24h}
-          className={`px-2 py-0.5 text-[10px] rounded font-medium transition-colors ${
+          className={`px-2.5 py-1 text-[11px] rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             use24Hour
-              ? 'bg-blue-500 text-white shadow-sm'
-              : 'bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+              ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-neutral-950'
+              : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10'
           }`}
         >
-          {use24Hour ? '24 Jam' : '12 Jam'}
+          {use24Hour ? '24 jam' : '12 jam'}
         </button>
         <button
           id="clock-toggle-seconds-btn"
           type="button"
           onClick={toggleSeconds}
-          className={`px-2 py-0.5 text-[10px] rounded font-medium transition-colors ${
+          className={`px-2.5 py-1 text-[11px] rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             showSeconds
-              ? 'bg-blue-500 text-white shadow-sm'
-              : 'bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+              ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-neutral-950'
+              : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10'
           }`}
         >
-          {showSeconds ? 'Detik Aktif' : 'Detik Mati'}
+          Detik
         </button>
       </div>
     </div>

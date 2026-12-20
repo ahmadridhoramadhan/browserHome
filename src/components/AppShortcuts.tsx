@@ -127,7 +127,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
       [shortcut.id]: result.iconUrl,
     }));
 
-    setRefreshNotification(`Icon "${shortcut.title}" diperbarui!`);
+    setRefreshNotification(`Ikon "${shortcut.title}" diperbarui`);
     setTimeout(() => setRefreshNotification(null), 2500);
   };
 
@@ -286,7 +286,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
     const updated = [...remainingShortcuts, newGroup];
     onReorderShortcuts(updated);
 
-    setRefreshNotification(`Grup "${groupTitle}" berhasil dibuat!`);
+    setRefreshNotification(`Grup "${groupTitle}" dibuat`);
     setTimeout(() => setRefreshNotification(null), 2500);
   };
 
@@ -357,8 +357,8 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
       <div className="flex flex-col items-center select-none w-full max-w-4xl mx-auto px-4 z-20">
         {/* Toast Notification */}
         {refreshNotification && (
-          <div className="mb-2 px-3 py-1.5 rounded-full bg-blue-600/90 text-white text-xs font-medium shadow-lg backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-200 flex items-center gap-1.5">
-            <Check className="w-3.5 h-3.5" />
+          <div className="mb-2 px-3 py-1.5 rounded-lg bg-neutral-900/90 dark:bg-white/95 text-white dark:text-neutral-900 text-xs font-medium shadow-md backdrop-blur-md flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-teal-400 dark:text-teal-700" />
             <span>{refreshNotification}</span>
           </div>
         )}
@@ -368,45 +368,45 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
           <button
             type="button"
             onClick={() => handleToggleFold(false)}
-            title="Tampilkan Pintasan Aplikasi (Expand)"
-            className="group flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 dark:bg-neutral-900/80 backdrop-blur-md border border-white/30 dark:border-white/10 shadow-lg text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-white/95 dark:hover:bg-neutral-800/95 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+            title="Tampilkan Pintasan Aplikasi"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/85 dark:bg-neutral-900/85 backdrop-blur-xl border border-black/8 dark:border-white/10 shadow-sm text-xs font-medium text-neutral-800 dark:text-neutral-100 hover:bg-white dark:hover:bg-neutral-800 transition-colors cursor-pointer"
           >
-            <ChevronUp className="w-4 h-4 text-blue-500 group-hover:-translate-y-0.5 transition-transform" />
+            <ChevronUp className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
             <span>Pintasan</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-neutral-400">
+            <span className="text-[11px] font-mono tabular-nums font-medium text-teal-700 dark:text-teal-400">
               {shortcuts.length}
             </span>
           </button>
         ) : (
           /* EXPANDED SHORTCUTS DOCK */
-          <div className="relative w-full max-w-2xl sm:max-w-3xl flex flex-col rounded-2xl bg-white/45 dark:bg-neutral-900/50 backdrop-blur-md border border-white/30 dark:border-white/10 shadow-xl transition-all duration-300">
+          <div className="relative w-full max-w-2xl sm:max-w-3xl flex flex-col rounded-2xl bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-black/8 dark:border-white/10 shadow-lg">
             {/* Dock Header */}
-            <div className="flex items-center justify-between px-3 pt-2 pb-1 text-xs border-b border-white/10 dark:border-white/5">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+            <div className="flex items-center justify-between px-3.5 py-2 text-xs border-b border-black/6 dark:border-white/8">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                   Pintasan
                 </span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-black/5 dark:bg-white/10 text-neutral-600 dark:text-neutral-400">
+                <span className="text-[11px] font-mono tabular-nums font-medium text-teal-700 dark:text-teal-400">
                   {shortcuts.length}
                 </span>
 
                 {isEditing && (
-                  <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400 animate-pulse ml-1 hidden sm:inline">
-                    Tarik, ubah, atau buat grup aplikasi
+                  <span className="text-[11px] font-normal text-neutral-500 dark:text-neutral-400 ml-1 hidden sm:inline truncate">
+                    Tarik, ubah, atau buat grup
                   </span>
                 )}
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 shrink-0">
                 {/* Create Group Button */}
                 {isEditing && (
                   <button
                     type="button"
                     onClick={() => setIsCreateGroupOpen(true)}
                     title="Buat grup/folder baru untuk mengelompokkan aplikasi"
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                   >
-                    <FolderPlus className="w-3.5 h-3.5 text-blue-500" />
+                    <FolderPlus className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Buat Grup</span>
                   </button>
                 )}
@@ -416,9 +416,9 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                   type="button"
                   onClick={() => setIsEditing(!isEditing)}
                   title={isEditing ? 'Selesai mengatur pintasan' : 'Atur urutan & kelola grup'}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     isEditing
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+                      ? 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-neutral-950'
                       : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10'
                   }`}
                 >
@@ -439,9 +439,9 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                 <button
                   type="button"
                   onClick={() => handleToggleFold(true)}
-                  title="Lipat ke bawah (Sembunyikan)"
+                  title="Lipat ke bawah"
                   aria-label="Lipat ke bawah"
-                  className="p-1 rounded-lg text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                  className="p-1 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                 >
                   <ChevronDown className="w-4 h-4" />
                 </button>
@@ -457,7 +457,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                   onClick={() => scroll('left')}
                   title="Gulir ke kiri"
                   aria-label="Gulir ke kiri"
-                  className="absolute -left-3 sm:-left-3.5 z-30 p-1.5 rounded-full bg-white/95 dark:bg-neutral-800/95 shadow-md border border-black/10 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                  className="absolute -left-3 sm:-left-3.5 z-30 p-1.5 rounded-full bg-white/95 dark:bg-neutral-800/95 shadow-sm border border-black/10 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -490,11 +490,11 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                         onDragLeave={handleDragLeave}
                         onDrop={(e) => handleDrop(e, index)}
                         onDragEnd={handleDragEnd}
-                        className={`group relative flex flex-col items-center shrink-0 rounded-xl transition-all duration-200 ${
-                          isBeingDragged ? 'opacity-40 scale-95' : ''
+                        className={`group relative flex flex-col items-center shrink-0 rounded-xl transition-colors duration-150 ${
+                          isBeingDragged ? 'opacity-40' : ''
                         } ${
                           isDropTarget
-                            ? 'ring-2 ring-blue-500 bg-blue-500/15 scale-105'
+                            ? 'ring-1 ring-teal-600/50 dark:ring-teal-400/50 bg-teal-600/8 dark:bg-teal-400/10'
                             : ''
                         } ${
                           isEditing
@@ -512,9 +512,9 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                               handleUngroup(shortcut.id);
                             }}
                             title={`Bongkar/Hapus grup ${shortcut.title}`}
-                            className="absolute -top-1 -right-1 z-30 w-5 h-5 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-md transform hover:scale-110 transition-all duration-150 cursor-pointer"
+                            className="absolute -top-1 -right-1 z-30 w-5 h-5 rounded-md bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition-colors cursor-pointer"
                           >
-                            <X className="w-3 h-3 stroke-[2.5]" />
+                            <X className="w-3 h-3" />
                           </button>
                         )}
 
@@ -539,16 +539,16 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                             });
                             setActiveGroupId(shortcut.id);
                           }}
-                          title={`Grup: ${shortcut.title} (${groupItems.length} aplikasi) - Klik untuk membuka`}
-                          className={`flex flex-col items-center gap-1.5 p-1 sm:p-1.5 rounded-xl transition-all duration-200 w-16 sm:w-20 cursor-pointer ${
+                          title={`Grup: ${shortcut.title} (${groupItems.length} aplikasi)`}
+                          className={`flex flex-col items-center gap-1.5 p-1 sm:p-1.5 rounded-xl transition-colors duration-150 w-16 sm:w-20 cursor-pointer ${
                             activeGroupId === shortcut.id
-                              ? 'bg-white/70 dark:bg-neutral-800/80 ring-2 ring-blue-500/40 -translate-y-0.5'
-                              : 'hover:bg-white/60 dark:hover:bg-neutral-800/70 group-hover:-translate-y-1'
+                              ? 'bg-teal-700/10 dark:bg-teal-400/15 ring-1 ring-teal-600/50 dark:ring-teal-400/50'
+                              : 'hover:bg-black/5 dark:hover:bg-white/5'
                           }`}
                         >
-                          <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shadow-md bg-white/90 dark:bg-neutral-800/90 border border-black/5 dark:border-white/10 overflow-hidden transition-transform duration-200 group-hover:scale-105 p-1.5">
+                          <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center bg-neutral-50 dark:bg-neutral-800 border border-black/8 dark:border-white/10 overflow-hidden p-1.5">
                             {groupItems.length === 0 ? (
-                              <Folder className="w-5 h-5 text-blue-500" />
+                              <Folder className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
                             ) : (
                               /* 2x2 Mini Apps Grid */
                               <div className="w-full h-full grid grid-cols-2 grid-rows-2 gap-1 items-center justify-center">
@@ -579,13 +579,13 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                             )}
 
                             {/* Badge count */}
-                            <span className="absolute bottom-0.5 right-1 text-[9px] font-bold text-neutral-500 dark:text-neutral-400">
+                            <span className="absolute bottom-0.5 right-1 text-[9px] font-mono tabular-nums font-medium text-neutral-500 dark:text-neutral-400">
                               {groupItems.length}
                             </span>
                           </div>
 
                           <div className="flex items-center gap-1 max-w-full">
-                            <span className="text-[11px] font-medium text-neutral-800 dark:text-neutral-200 truncate drop-shadow-sm">
+                            <span className="text-[11px] font-medium text-neutral-700 dark:text-neutral-200 truncate">
                               {shortcut.title}
                             </span>
                           </div>
@@ -603,7 +603,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                                 moveShortcut(index, 'left');
                               }}
                               title="Pindah ke kiri"
-                              className="p-1 rounded bg-white/80 dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-blue-500 hover:text-white transition-colors shadow-xs"
+                              className="p-1 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-teal-700 hover:text-white dark:hover:bg-teal-500 dark:hover:text-neutral-950 transition-colors cursor-pointer"
                             >
                               <ChevronLeft className="w-3 h-3" />
                             </button>
@@ -616,7 +616,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                                 moveShortcut(index, 'right');
                               }}
                               title="Pindah ke kanan"
-                              className="p-1 rounded bg-white/80 dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-blue-500 hover:text-white transition-colors shadow-xs"
+                              className="p-1 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-teal-700 hover:text-white dark:hover:bg-teal-500 dark:hover:text-neutral-950 transition-colors cursor-pointer"
                             >
                               <ChevronRight className="w-3 h-3" />
                             </button>
@@ -638,11 +638,11 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                       onDragLeave={handleDragLeave}
                       onDrop={(e) => handleDrop(e, index)}
                       onDragEnd={handleDragEnd}
-                      className={`group relative flex flex-col items-center shrink-0 rounded-xl transition-all duration-200 ${
-                        isBeingDragged ? 'opacity-40 scale-95' : ''
+                      className={`group relative flex flex-col items-center shrink-0 rounded-xl transition-colors duration-150 ${
+                        isBeingDragged ? 'opacity-40' : ''
                       } ${
                         isDropTarget
-                          ? 'ring-2 ring-blue-500 bg-blue-500/10 scale-105'
+                          ? 'ring-1 ring-teal-600/50 dark:ring-teal-400/50 bg-teal-600/8 dark:bg-teal-400/10'
                           : ''
                       } ${
                         isEditing
@@ -652,7 +652,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                     >
                       {/* Action Buttons in Edit Mode: Pencil beside X */}
                       {isEditing && (
-                        <div className="absolute -top-1 -right-1 z-30 flex items-center gap-1">
+                        <div className="absolute -top-1 -right-1 z-30 flex items-center gap-0.5">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -660,10 +660,10 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                               e.stopPropagation();
                               handleOpenEditModal(shortcut);
                             }}
-                            title={`Edit ${shortcut.title} (URL, Nama, Icon)`}
-                            className="w-5 h-5 rounded-full bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center shadow-md transform hover:scale-110 transition-all duration-150 cursor-pointer"
+                            title={`Edit ${shortcut.title}`}
+                            className="w-5 h-5 rounded-md bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-neutral-950 flex items-center justify-center transition-colors cursor-pointer"
                           >
-                            <Pencil className="w-2.5 h-2.5 stroke-[2.5]" />
+                            <Pencil className="w-2.5 h-2.5" />
                           </button>
                           <button
                             type="button"
@@ -673,9 +673,9 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                               onRemoveShortcut(shortcut.id);
                             }}
                             title={`Hapus ${shortcut.title}`}
-                            className="w-5 h-5 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-md transform hover:scale-110 transition-all duration-150 cursor-pointer"
+                            className="w-5 h-5 rounded-md bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition-colors cursor-pointer"
                           >
-                            <X className="w-3 h-3 stroke-[2.5]" />
+                            <X className="w-3 h-3" />
                           </button>
                         </div>
                       )}
@@ -700,14 +700,14 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                             e.stopPropagation();
                           }
                         }}
-                        className={`flex flex-col items-center gap-1.5 p-1 sm:p-1.5 rounded-xl transition-all duration-200 w-16 sm:w-20 ${
+                        className={`flex flex-col items-center gap-1.5 p-1 sm:p-1.5 rounded-xl transition-colors duration-150 w-16 sm:w-20 ${
                           !isEditing
-                            ? 'hover:bg-white/60 dark:hover:bg-neutral-800/70 group-hover:-translate-y-1'
+                            ? 'hover:bg-black/5 dark:hover:bg-white/5'
                             : 'pointer-events-none'
                         }`}
                       >
                         <div
-                          className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shadow-md bg-white/90 dark:bg-neutral-800/90 border border-black/5 dark:border-white/10 overflow-hidden transition-transform duration-200 group-hover:scale-105"
+                          className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center bg-neutral-50 dark:bg-neutral-800 border border-black/8 dark:border-white/10 overflow-hidden"
                           style={shortcut.bgColor ? { backgroundColor: shortcut.bgColor } : undefined}
                         >
                           {!hasFailed ? (
@@ -720,12 +720,12 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                               referrerPolicy="no-referrer"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white font-bold text-base">
+                            <div className="w-full h-full flex items-center justify-center bg-teal-700 dark:bg-teal-500 text-white dark:text-neutral-950 font-semibold text-base">
                               {shortcut.title.charAt(0).toUpperCase()}
                             </div>
                           )}
                         </div>
-                        <span className="text-[11px] font-medium text-neutral-800 dark:text-neutral-200 truncate w-full text-center drop-shadow-sm">
+                        <span className="text-[11px] font-medium text-neutral-700 dark:text-neutral-200 truncate w-full text-center">
                           {shortcut.title}
                         </span>
                       </a>
@@ -742,7 +742,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                               moveShortcut(index, 'left');
                             }}
                             title="Pindah ke kiri"
-                            className="p-1 rounded bg-white/80 dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-blue-500 hover:text-white transition-colors shadow-xs"
+                            className="p-1 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-teal-700 hover:text-white dark:hover:bg-teal-500 dark:hover:text-neutral-950 transition-colors cursor-pointer"
                           >
                             <ChevronLeft className="w-3 h-3" />
                           </button>
@@ -755,7 +755,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                               moveShortcut(index, 'right');
                             }}
                             title="Pindah ke kanan"
-                            className="p-1 rounded bg-white/80 dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-blue-500 hover:text-white transition-colors shadow-xs"
+                            className="p-1 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-teal-700 hover:text-white dark:hover:bg-teal-500 dark:hover:text-neutral-950 transition-colors cursor-pointer"
                           >
                             <ChevronRight className="w-3 h-3" />
                           </button>
@@ -771,12 +771,12 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                     type="button"
                     onClick={handleOpenAddModal}
                     title="Tambah Pintasan Baru"
-                    className="flex flex-col items-center gap-1.5 p-1 sm:p-1.5 rounded-xl hover:bg-white/60 dark:hover:bg-neutral-800/70 transition-all duration-200 hover:-translate-y-1 w-16 sm:w-20 group cursor-pointer"
+                    className="flex flex-col items-center gap-1.5 p-1 sm:p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors duration-150 w-16 sm:w-20 group cursor-pointer"
                   >
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center bg-black/5 dark:bg-white/10 border border-dashed border-neutral-400/40 dark:border-neutral-600 group-hover:border-blue-500 dark:group-hover:border-blue-400 text-neutral-600 dark:text-neutral-300 group-hover:text-blue-500 dark:group-hover:text-blue-400 shadow-sm transition-colors">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center bg-neutral-100/80 dark:bg-neutral-800/60 border border-dashed border-neutral-300 dark:border-neutral-700 group-hover:border-teal-600 dark:group-hover:border-teal-400 text-neutral-500 dark:text-neutral-400 group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
                       <Plus className="w-5 h-5" />
                     </div>
-                    <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400 truncate w-full text-center group-hover:text-blue-500 dark:group-hover:text-blue-400">
+                    <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 truncate w-full text-center group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
                       Tambah
                     </span>
                   </button>
@@ -790,7 +790,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
                   onClick={() => scroll('right')}
                   title="Gulir ke kanan"
                   aria-label="Gulir ke kanan"
-                  className="absolute -right-3 sm:-right-3.5 z-30 p-1.5 rounded-full bg-white/95 dark:bg-neutral-800/95 shadow-md border border-black/10 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                  className="absolute -right-3 sm:-right-3.5 z-30 p-1.5 rounded-full bg-white/95 dark:bg-neutral-800/95 shadow-sm border border-black/10 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

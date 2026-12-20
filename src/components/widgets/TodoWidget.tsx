@@ -3,15 +3,15 @@ import { Plus, Trash2, CheckCircle2, Circle } from 'lucide-react';
 import { TodoItem } from '../../types';
 import { STORAGE_KEYS, loadFromStorage, saveToStorage, subscribeToStorage } from '../../utils/storage';
 
-const INITIAL_TODOS: TodoItem[] = [
-  { id: '1', text: 'Buka materi kuliah / tugas kantor', completed: true, priority: 'high', createdAt: Date.now() - 3600000 },
-  { id: '2', text: 'Cek email penting & pesan masuk', completed: false, priority: 'medium', createdAt: Date.now() - 1800000 },
-  { id: '3', text: 'Istirahat & minum air putih secukupnya', completed: false, priority: 'low', createdAt: Date.now() },
-];
+const PRIORITY_META: Record<TodoItem['priority'], { label: string; textClass: string }> = {
+  high: { label: 'Tinggi', textClass: 'text-rose-600 dark:text-rose-400 font-medium' },
+  medium: { label: 'Sedang', textClass: 'text-amber-600 dark:text-amber-400' },
+  low: { label: 'Rendah', textClass: 'text-neutral-400 dark:text-neutral-500' },
+};
 
 export const TodoWidget: React.FC = () => {
   const [todos, setTodos] = useState<TodoItem[]>(() => {
-    return loadFromStorage<TodoItem[]>(STORAGE_KEYS.TODOS, INITIAL_TODOS);
+    return loadFromStorage<TodoItem[]>(STORAGE_KEYS.TODOS, []);
   });
 
   useEffect(() => {
@@ -22,8 +22,9 @@ export const TodoWidget: React.FC = () => {
     });
     return unsub;
   }, []);
+
   const [inputText, setInputText] = useState('');
-  const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
+  const [priority, setPriority] = useState<TodoItem['priority']>('medium');
   const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
 
   const updateTodos = (newTodos: TodoItem[]) => {
@@ -48,18 +49,15 @@ export const TodoWidget: React.FC = () => {
   };
 
   const toggleTodo = (id: string) => {
-    const updated = todos.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t));
-    updateTodos(updated);
+    updateTodos(todos.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
   };
 
   const deleteTodo = (id: string) => {
-    const updated = todos.filter((t) => t.id !== id);
-    updateTodos(updated);
+    updateTodos(todos.filter((t) => t.id !== id));
   };
 
   const clearCompleted = () => {
-    const updated = todos.filter((t) => !t.completed);
-    updateTodos(updated);
+    updateTodos(todos.filter((t) => !t.completed));
   };
 
   const filteredTodos = todos.filter((t) => {
@@ -70,139 +68,100 @@ export const TodoWidget: React.FC = () => {
 
   const activeCount = todos.filter((t) => !t.completed).length;
 
-  const getPriorityBadge = (p: 'low' | 'medium' | 'high') => {
-    if (p === 'high') {
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded font-semibold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/20">
-          Tinggi
-        </span>
-      );
-    }
-    if (p === 'medium') {
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-          Sedang
-        </span>
-      );
-    }
-    return (
-      <span className="text-[9px] px-1.5 py-0.5 rounded font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-        Rendah
-      </span>
-    );
-  };
-
   return (
-    <div className="flex flex-col gap-2.5 text-xs select-none h-full">
-      {/* Input Form */}
-      <form onSubmit={handleAddTodo} className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-3 text-xs select-none h-full">
+      {/* Add Form */}
+      <form onSubmit={handleAddTodo} className="flex flex-col gap-2">
         <div className="flex items-center gap-1.5">
           <input
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder="Tambah tugas baru..."
-            className="flex-1 px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/5 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+            placeholder="Tambah tugas..."
+            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-neutral-100/80 dark:bg-neutral-800/70 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 text-xs focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors"
           />
           <button
             type="submit"
             disabled={!inputText.trim()}
-            className="p-1.5 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-            title="Tambah Tugas"
+            className="w-8 h-8 rounded-lg flex items-center justify-center bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-neutral-950 transition-colors disabled:opacity-30 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+            title="Tambah tugas"
+            aria-label="Tambah tugas"
           >
             <Plus className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Priority Selector */}
-        <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400 px-0.5">
-          <span>Prioritas:</span>
+        <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
+          <span>Prioritas</span>
           <div className="flex items-center gap-1">
             {(['low', 'medium', 'high'] as const).map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => setPriority(p)}
-                className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
+                className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   priority === p
-                    ? 'bg-neutral-800 text-white dark:bg-white dark:text-neutral-900'
-                    : 'bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15'
+                    ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-neutral-950'
+                    : 'text-neutral-500 dark:text-neutral-400 hover:bg-black/5 dark:hover:bg-white/10'
                 }`}
               >
-                {p === 'high' ? 'Tinggi' : p === 'medium' ? 'Sedang' : 'Rendah'}
+                {PRIORITY_META[p].label}
               </button>
             ))}
           </div>
         </div>
       </form>
 
-      {/* Filter Tabs & Stats */}
-      <div className="flex items-center justify-between pt-1 border-t border-black/5 dark:border-white/5 text-[11px]">
+      {/* Filter Tabs */}
+      <div className="flex items-center justify-between pt-2 border-t border-black/6 dark:border-white/8 text-[11px]">
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setFilter('all')}
-            className={`px-2 py-0.5 rounded font-medium transition-colors ${
-              filter === 'all'
-                ? 'bg-blue-500 text-white'
-                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
-            }`}
-          >
-            Semua ({todos.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('active')}
-            className={`px-2 py-0.5 rounded font-medium transition-colors ${
-              filter === 'active'
-                ? 'bg-blue-500 text-white'
-                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
-            }`}
-          >
-            Aktif ({activeCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('completed')}
-            className={`px-2 py-0.5 rounded font-medium transition-colors ${
-              filter === 'completed'
-                ? 'bg-blue-500 text-white'
-                : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
-            }`}
-          >
-            Selesai
-          </button>
+          {([
+            { id: 'all', label: `Semua ${todos.length}` },
+            { id: 'active', label: `Aktif ${activeCount}` },
+            { id: 'completed', label: 'Selesai' },
+          ] as const).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`px-2 py-1 rounded-md font-medium tabular-nums transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                filter === tab.id
+                  ? 'bg-teal-700/10 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {todos.some((t) => t.completed) && (
           <button
             type="button"
             onClick={clearCompleted}
-            className="text-[10px] text-red-500 hover:underline"
+            className="text-[11px] text-neutral-400 hover:text-rose-500 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            Hapus Selesai
+            Bersihkan
           </button>
         )}
       </div>
 
-      {/* Todo List Items */}
-      <div className="flex flex-col gap-1 max-h-48 overflow-y-auto pr-0.5">
+      {/* Todo Rows — hairline separated instead of nested card boxes */}
+      <div className="flex flex-col divide-y divide-black/5 dark:divide-white/5 max-h-48 overflow-y-auto pr-0.5">
         {filteredTodos.length === 0 ? (
           <div className="py-6 text-center text-neutral-400 dark:text-neutral-500 text-xs">
             {filter === 'completed'
               ? 'Belum ada tugas selesai'
               : filter === 'active'
-              ? 'Hebat! Semua tugas sudah selesai 🎉'
-              : 'Belum ada tugas hari ini'}
+              ? 'Semua tugas selesai'
+              : 'Belum ada tugas'}
           </div>
         ) : (
           filteredTodos.map((todo) => (
             <div
               key={todo.id}
-              className={`group flex items-center justify-between gap-2 p-2 rounded-lg border transition-all ${
-                todo.completed
-                  ? 'bg-black/[0.02] dark:bg-white/[0.02] border-transparent opacity-60'
-                  : 'bg-white/60 dark:bg-neutral-800/60 border-black/5 dark:border-white/5 hover:border-blue-500/30'
+              className={`group flex items-center justify-between gap-2 py-2 ${
+                todo.completed ? 'opacity-55' : ''
               }`}
             >
               <div
@@ -211,32 +170,36 @@ export const TodoWidget: React.FC = () => {
               >
                 <button
                   type="button"
-                  className="text-neutral-400 hover:text-blue-500 transition-colors shrink-0"
+                  aria-label={todo.completed ? 'Tandai belum selesai' : 'Tandai selesai'}
+                  className="text-neutral-400 hover:text-teal-700 dark:hover:text-teal-400 transition-colors shrink-0 cursor-pointer"
                 >
                   {todo.completed ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <CheckCircle2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   ) : (
                     <Circle className="w-4 h-4" />
                   )}
                 </button>
                 <span
-                  className={`truncate text-xs ${
+                  className={`truncate text-[13px] ${
                     todo.completed
                       ? 'line-through text-neutral-400 dark:text-neutral-500'
-                      : 'text-neutral-800 dark:text-neutral-200 font-medium'
+                      : 'text-neutral-800 dark:text-neutral-100'
                   }`}
                 >
                   {todo.text}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                {getPriorityBadge(todo.priority)}
+              <div className="flex items-center gap-2 shrink-0">
+                <span className={`text-[11px] ${PRIORITY_META[todo.priority].textClass}`}>
+                  {PRIORITY_META[todo.priority].label}
+                </span>
                 <button
                   type="button"
                   onClick={() => deleteTodo(todo.id)}
-                  title="Hapus Tugas"
-                  className="opacity-0 group-hover:opacity-100 p-1 text-neutral-400 hover:text-red-500 transition-all rounded"
+                  title="Hapus tugas"
+                  aria-label="Hapus tugas"
+                  className="opacity-0 group-hover:opacity-100 p-1 text-neutral-400 hover:text-rose-500 transition-opacity rounded cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

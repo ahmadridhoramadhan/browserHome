@@ -3,10 +3,7 @@ import { STORAGE_KEYS, loadFromStorage, saveToStorage, subscribeToStorage, isChr
 
 export const NotesWidget: React.FC = () => {
   const [content, setContent] = useState<string>(() => {
-    return loadFromStorage<string>(
-      STORAGE_KEYS.NOTES,
-      'Catatan penting:\n• Selesaikan laporan mingguan\n• Rapat jam 14:00 WIB\n• Ide proyek baru...',
-    );
+    return loadFromStorage<string>(STORAGE_KEYS.NOTES, '');
   });
 
   useEffect(() => {
@@ -25,16 +22,16 @@ export const NotesWidget: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-1.5 h-full select-none text-xs">
+    <div className="flex flex-col gap-2 h-full select-none text-xs">
       <textarea
         value={content}
         onChange={handleChange}
-        placeholder="Tulis catatan atau memo cepat di sini..."
-        className="w-full h-36 p-2 rounded-lg bg-yellow-500/5 dark:bg-yellow-500/10 border border-yellow-500/20 text-neutral-800 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-yellow-500 font-sans text-xs resize-none"
+        placeholder="Tulis catatan..."
+        className="w-full h-36 p-2.5 rounded-lg bg-neutral-100/70 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-700/70 text-neutral-800 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors font-sans text-[13px] leading-relaxed resize-none select-text"
       />
-      <div className="flex justify-between items-center text-[10px] text-neutral-400">
-        <span>{isChromeSyncAvailable() ? 'Tersimpan & tersinkronisasi Chrome' : 'Tersimpan otomatis'}</span>
-        <span>{content.length} karakter</span>
+      <div className="flex justify-between items-center text-[11px] text-neutral-400 dark:text-neutral-500">
+        <span>{isChromeSyncAvailable() ? 'Tersinkronisasi' : 'Tersimpan otomatis'}</span>
+        <span className="font-mono tabular-nums">{content.length} karakter</span>
       </div>
     </div>
   );

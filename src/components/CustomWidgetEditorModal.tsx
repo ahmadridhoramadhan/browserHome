@@ -181,20 +181,23 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-4xl rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-4xl rounded-2xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-black/5 dark:border-white/10 bg-neutral-50/50 dark:bg-neutral-950/50">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
-              <Code className="w-4 h-4" />
-            </div>
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/6 dark:border-white/8">
+          <div className="flex items-center gap-2.5">
+            <Code className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
             <div>
               <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
-                {initialWidget ? 'Edit Widget Kustom' : 'Buat Widget Kustom (HTML / CSS / JS)'}
+                {initialWidget ? 'Edit Widget Kustom' : 'Buat Widget Kustom'}
               </h3>
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Tulis atau upload kode sendiri. Dijalankan aman dalam sandboxed environment.
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                Tulis atau unggah kode HTML, CSS, dan JS dalam lingkungan terisolasi
               </p>
             </div>
           </div>
@@ -202,7 +205,8 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            aria-label="Tutup"
+            className="p-1.5 -mr-1.5 rounded-lg text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -210,16 +214,16 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
 
         {/* Modal Body */}
         <form onSubmit={handleSaveWidget} className="flex-1 flex flex-col overflow-hidden">
-          <div className="p-4 overflow-y-auto space-y-4 flex-1">
+          <div className="px-5 py-4 overflow-y-auto space-y-4 flex-1">
             {/* Top Row: Title, Icon Selector & Preset Dropdown */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               {/* Title Input */}
               <div className="sm:col-span-6">
-                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  Judul Widget <span className="text-red-500">*</span>
+                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  Judul Widget <span className="text-rose-500">*</span>
                 </label>
                 <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-black/5 dark:bg-white/10 text-blue-500 shrink-0">
+                  <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-black/6 dark:border-white/8 text-neutral-600 dark:text-neutral-300 shrink-0">
                     {getCustomWidgetIcon(selectedIcon, 'w-4 h-4')}
                   </div>
                   <input
@@ -227,16 +231,16 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Contoh: Jam Analog Neon, Mini Calculator..."
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    placeholder="Contoh: Jam Analog, Kalkulator Mini..."
+                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100/80 dark:bg-neutral-800/70 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors"
                   />
                 </div>
               </div>
 
               {/* Starter Presets Selector */}
               <div className="sm:col-span-6">
-                <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
-                  Template Contoh (Opsional)
+                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                  Template Contoh (opsional)
                 </label>
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                   {STARTER_PRESETS.map((p) => (
@@ -244,7 +248,7 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                       key={p.name}
                       type="button"
                       onClick={() => handleLoadPreset(p.name)}
-                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-black/5 dark:bg-white/5 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 border border-black/5 dark:border-white/5 whitespace-nowrap transition-colors"
+                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-black/6 dark:border-white/8 whitespace-nowrap transition-colors cursor-pointer"
                       title={p.desc}
                     >
                       {p.name}
@@ -256,10 +260,10 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
 
             {/* Icon Picker */}
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                Pilih Ikon Widget
+              <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Ikon Widget
               </label>
-              <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1.5 rounded-xl border border-black/5 dark:border-white/5 bg-black/[0.02] dark:bg-white/[0.02]">
+              <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1.5 rounded-lg border border-black/6 dark:border-white/8 bg-neutral-50/80 dark:bg-neutral-800/40">
                 {AVAILABLE_CUSTOM_ICONS.map((iconOpt) => {
                   const isSelected = selectedIcon === iconOpt.id;
                   return (
@@ -267,10 +271,10 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                       key={iconOpt.id}
                       type="button"
                       onClick={() => setSelectedIcon(iconOpt.id)}
-                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs transition-all cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-blue-600 text-white shadow-xs font-medium'
-                          : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-black/5 dark:border-white/5'
+                          ? 'bg-teal-700 dark:bg-teal-500 text-white dark:text-neutral-950 font-medium'
+                          : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-black/6 dark:border-white/8'
                       }`}
                     >
                       {iconOpt.icon}
@@ -293,7 +297,7 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                   max={800}
                   value={width}
                   onChange={(e) => setWidth(Number(e.target.value))}
-                  className="w-full px-2.5 py-1 text-xs rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100/80 dark:bg-neutral-800/70 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors"
                 />
               </div>
 
@@ -307,7 +311,7 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                   max={800}
                   value={height}
                   onChange={(e) => setHeight(Number(e.target.value))}
-                  className="w-full px-2.5 py-1 text-xs rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100/80 dark:bg-neutral-800/70 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors"
                 />
               </div>
 
@@ -323,18 +327,18 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                 />
                 <label
                   htmlFor="custom-widget-file-input"
-                  className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 bg-black/5 dark:bg-white/5 hover:border-blue-500 hover:text-blue-500 text-xs font-medium text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/70 dark:bg-neutral-800/30 hover:border-teal-600 dark:hover:border-teal-400 hover:text-teal-700 dark:hover:text-teal-400 text-xs font-medium text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>Upload / Impor File (.html / .css / .js)</span>
+                  <span>Impor file (.html / .css / .js)</span>
                 </label>
               </div>
             </div>
 
             {/* Upload Feedback Notice */}
             {uploadFeedback && (
-              <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2 animate-in fade-in">
-                <Check className="w-4 h-4 shrink-0" />
+              <div className="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+                <Check className="w-3.5 h-3.5 shrink-0" />
                 <span>{uploadFeedback}</span>
               </div>
             )}
@@ -347,9 +351,9 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                   <button
                     type="button"
                     onClick={() => setActiveTab('html')}
-                    className={`px-3 py-1 rounded-md font-medium text-xs transition-colors ${
+                    className={`px-3 py-1 rounded-md font-medium text-xs transition-colors cursor-pointer ${
                       activeTab === 'html'
-                        ? 'bg-neutral-800 text-amber-400 shadow-xs'
+                        ? 'bg-neutral-800 text-white'
                         : 'text-neutral-400 hover:text-neutral-200'
                     }`}
                   >
@@ -358,9 +362,9 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                   <button
                     type="button"
                     onClick={() => setActiveTab('css')}
-                    className={`px-3 py-1 rounded-md font-medium text-xs transition-colors ${
+                    className={`px-3 py-1 rounded-md font-medium text-xs transition-colors cursor-pointer ${
                       activeTab === 'css'
-                        ? 'bg-neutral-800 text-blue-400 shadow-xs'
+                        ? 'bg-neutral-800 text-white'
                         : 'text-neutral-400 hover:text-neutral-200'
                     }`}
                   >
@@ -369,9 +373,9 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                   <button
                     type="button"
                     onClick={() => setActiveTab('js')}
-                    className={`px-3 py-1 rounded-md font-medium text-xs transition-colors ${
+                    className={`px-3 py-1 rounded-md font-medium text-xs transition-colors cursor-pointer ${
                       activeTab === 'js'
-                        ? 'bg-neutral-800 text-yellow-400 shadow-xs'
+                        ? 'bg-neutral-800 text-white'
                         : 'text-neutral-400 hover:text-neutral-200'
                     }`}
                   >
@@ -383,14 +387,14 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                       setActiveTab('preview');
                       setPreviewKey((k) => k + 1);
                     }}
-                    className={`flex items-center gap-1 px-3 py-1 rounded-md font-medium text-xs transition-colors ${
+                    className={`flex items-center gap-1 px-3 py-1 rounded-md font-medium text-xs transition-colors cursor-pointer ${
                       activeTab === 'preview'
-                        ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/30'
-                        : 'text-emerald-400/80 hover:text-emerald-300'
+                        ? 'bg-teal-500 text-neutral-950'
+                        : 'text-neutral-400 hover:text-white'
                     }`}
                   >
                     <Play className="w-3 h-3" />
-                    <span>Live Preview</span>
+                    <span>Pratinjau</span>
                   </button>
                 </div>
 
@@ -398,7 +402,7 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                   <button
                     type="button"
                     onClick={() => setPreviewKey((k) => k + 1)}
-                    className="flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white px-2 py-0.5 rounded hover:bg-neutral-800 transition-colors"
+                    className="flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white px-2 py-0.5 rounded hover:bg-neutral-800 transition-colors cursor-pointer"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>Muat Ulang</span>
@@ -414,7 +418,7 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                     onChange={(e) => setHtmlCode(e.target.value)}
                     placeholder="<!-- Tulis elemen HTML di sini, misal: <div class='counter'>0</div> -->"
                     rows={10}
-                    className="w-full h-full p-3 bg-neutral-900 text-neutral-200 font-mono text-xs focus:outline-none resize-none leading-relaxed"
+                    className="w-full h-full p-3 bg-neutral-900 text-neutral-100 font-mono text-xs focus:outline-none resize-none leading-relaxed"
                     spellCheck={false}
                   />
                 )}
@@ -425,7 +429,7 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                     onChange={(e) => setCssCode(e.target.value)}
                     placeholder="/* Tulis styling CSS di sini, misal: body { color: #fff; } .counter { font-size: 24px; } */"
                     rows={10}
-                    className="w-full h-full p-3 bg-neutral-900 text-blue-200 font-mono text-xs focus:outline-none resize-none leading-relaxed"
+                    className="w-full h-full p-3 bg-neutral-900 text-neutral-100 font-mono text-xs focus:outline-none resize-none leading-relaxed"
                     spellCheck={false}
                   />
                 )}
@@ -436,7 +440,7 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                     onChange={(e) => setJsCode(e.target.value)}
                     placeholder="// Tulis JavaScript di sini, misal: setInterval(() => { ... }, 1000);"
                     rows={10}
-                    className="w-full h-full p-3 bg-neutral-900 text-yellow-100 font-mono text-xs focus:outline-none resize-none leading-relaxed"
+                    className="w-full h-full p-3 bg-neutral-900 text-neutral-100 font-mono text-xs focus:outline-none resize-none leading-relaxed"
                     spellCheck={false}
                   />
                 )}
@@ -458,11 +462,11 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
           </div>
 
           {/* Modal Footer */}
-          <div className="px-4 py-3 bg-neutral-50 dark:bg-neutral-950 border-t border-black/5 dark:border-white/10 flex items-center justify-between">
+          <div className="px-5 py-3 bg-neutral-50/70 dark:bg-neutral-950/40 border-t border-black/6 dark:border-white/8 flex items-center justify-between">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+              className="px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               Batal
             </button>
@@ -474,18 +478,18 @@ export const CustomWidgetEditorModal: React.FC<CustomWidgetEditorModalProps> = (
                   setActiveTab('preview');
                   setPreviewKey((k) => k + 1);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 text-neutral-700 dark:text-neutral-200 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer"
               >
-                <Play className="w-3.5 h-3.5 text-emerald-500" />
+                <Play className="w-3.5 h-3.5" />
                 <span>Uji Pratinjau</span>
               </button>
 
               <button
                 type="submit"
-                className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded-lg bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-neutral-950 transition-colors cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{initialWidget ? 'Simpan Perubahan' : 'Simpan & Tambah Widget'}</span>
+                <span>{initialWidget ? 'Simpan Perubahan' : 'Simpan Widget'}</span>
               </button>
             </div>
           </div>
