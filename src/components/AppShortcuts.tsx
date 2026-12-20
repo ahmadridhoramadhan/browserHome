@@ -354,10 +354,10 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
 
   return (
     <>
-      <div className="flex flex-col items-center select-none w-full max-w-4xl mx-auto px-4 z-20">
+      <div className="flex flex-col items-center select-none w-full max-w-4xl mx-auto px-4 z-20 pointer-events-none">
         {/* Toast Notification */}
         {refreshNotification && (
-          <div className="mb-2 px-3 py-1.5 rounded-lg bg-neutral-900/90 dark:bg-white/95 text-white dark:text-neutral-900 text-xs font-medium shadow-md backdrop-blur-md flex items-center gap-1.5">
+          <div className="pointer-events-auto mb-2 px-3 py-1.5 rounded-lg bg-neutral-900/90 dark:bg-white/95 text-white dark:text-neutral-900 text-xs font-medium shadow-md backdrop-blur-md flex items-center gap-1.5">
             <Check className="w-3.5 h-3.5 text-teal-400 dark:text-teal-700" />
             <span>{refreshNotification}</span>
           </div>
@@ -369,7 +369,7 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
             type="button"
             onClick={() => handleToggleFold(false)}
             title="Tampilkan Pintasan Aplikasi"
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/85 dark:bg-neutral-900/85 backdrop-blur-xl border border-black/8 dark:border-white/10 shadow-sm text-xs font-medium text-neutral-800 dark:text-neutral-100 hover:bg-white dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="pointer-events-auto flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/65 dark:bg-neutral-900/62 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-xs font-medium text-neutral-800 dark:text-neutral-100 hover:bg-white/78 dark:hover:bg-neutral-900/75 transition-colors cursor-pointer"
           >
             <ChevronUp className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
             <span>Pintasan</span>
@@ -379,9 +379,9 @@ export const AppShortcuts: React.FC<AppShortcutsProps> = ({
           </button>
         ) : (
           /* EXPANDED SHORTCUTS DOCK */
-          <div className="relative w-full max-w-2xl sm:max-w-3xl flex flex-col rounded-2xl bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border border-black/8 dark:border-white/10 shadow-lg">
+          <div className="pointer-events-auto relative w-full max-w-2xl sm:max-w-3xl flex flex-col rounded-2xl bg-white/62 dark:bg-neutral-900/60 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-lg">
             {/* Dock Header */}
-            <div className="flex items-center justify-between px-3.5 py-2 text-xs border-b border-black/6 dark:border-white/8">
+            <div className="flex items-center justify-between gap-4 px-3.5 py-2 text-xs border-b border-black/8 dark:border-white/10">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                   Pintasan

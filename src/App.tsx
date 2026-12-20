@@ -868,7 +868,7 @@ export default function App() {
         })}
 
         {/* Center / Bottom App Shortcuts Dock */}
-        <div className="absolute bottom-4 left-0 right-0 z-30 pointer-events-auto">
+        <div className="absolute bottom-4 left-0 right-0 z-30 pointer-events-none">
           <AppShortcuts
             shortcuts={shortcuts}
             onAddShortcut={handleAddShortcut}
